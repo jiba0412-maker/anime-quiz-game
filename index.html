@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.27.0/dist/index.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
 
@@ -469,7 +470,7 @@
           </form>
 
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
-            <span>按 <kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200 font-mono">Enter</kbd> 直接送出 ｜ 中／日／英／簡稱皆可</span>
+            <span>按 <kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200 font-mono">Enter</kbd> 送出 ｜ 打出部分關鍵字或同音錯字也算對</span>
             <span id="myStatusHint" class="font-semibold text-indigo-300">答對 +1 分、答錯不扣分，最先答對者獨拿！</span>
           </div>
         </div>
@@ -789,7 +790,181 @@
         }
       `;
 
+      // Franchise-level matcher: matches across Season 1/2/3/Act II/Movies so Chinese names NEVER fail!
+      const ZH_FRANCHISE_RULES = [
+        { keys: ['diamond no ace', 'ace of diamond', 'ダイヤのa'], zh: '鑽石王牌', aliases: ['鑽石王牌', '鑽a', '钻石王牌'] },
+        { keys: ['shingeki no kyojin', 'attack on titan', '進撃の巨人'], zh: '進擊的巨人', aliases: ['巨人', '進巨'] },
+        { keys: ['kimetsu no yaiba', 'demon slayer', '鬼滅の刃'], zh: '鬼滅之刃', aliases: ['鬼滅'] },
+        { keys: ['jujutsu kaisen', '呪術廻戦'], zh: '咒術迴戰', aliases: ['咒術'] },
+        { keys: ['sousou no frieren', 'frieren', '葬送のフリーレン'], zh: '葬送的芙莉蓮', aliases: ['芙莉蓮'] },
+        { keys: ['spy x family', 'spy×family'], zh: 'SPY×FAMILY 間諜家家酒', aliases: ['間諜家家酒', '間諜過家家', 'spyfamily'] },
+        { keys: ['one piece', 'ワンピース'], zh: '航海王 ONE PIECE', aliases: ['海賊王', '航海王', '海賊', 'onepiece'] },
+        { keys: ['naruto', 'ナルト'], zh: '火影忍者', aliases: ['火影'] },
+        { keys: ['bleach', 'ブリーチ'], zh: 'BLEACH 死神', aliases: ['死神', 'bleach'] },
+        { keys: ['hunter x hunter', 'hunter×hunter'], zh: 'HUNTER×HUNTER 獵人', aliases: ['獵人', '全職獵人', 'hxh'] },
+        { keys: ['fullmetal alchemist', '鋼の錬金術師'], zh: '鋼之鍊金術師', aliases: ['鋼鍊', '鋼之鍊金術師', 'fmab'] },
+        { keys: ['boku no hero academia', 'my hero academia', '僕のヒーローアカデミア'], zh: '我的英雄學院', aliases: ['我英', '英雄學院'] },
+        { keys: ['haikyuu', 'haikyu', 'ハイキュー'], zh: '排球少年!!', aliases: ['排球少年', '排球', '排少', '小排球'] },
+        { keys: ['chainsaw man', 'チェンソーマン'], zh: '鏈鋸人', aliases: ['鏈鋸人', '電鋸人', 'csm'] },
+        { keys: ['oshi no ko', '推しの子'], zh: '【我推的孩子】', aliases: ['我推的孩子', '我推'] },
+        { keys: ['bocchi the rock', 'ぼっち・ざ・ろっく'], zh: '孤獨搖滾！', aliases: ['孤獨搖滾', '波奇'] },
+        { keys: ['kusuriya no hitorigoto', 'apothecary diaries', '薬屋のひとりごと'], zh: '藥師少女的獨語', aliases: ['藥師少女', '藥屋少女'] },
+        { keys: ['blue lock', 'ブルーロック'], zh: '藍色監獄', aliases: ['藍色監獄', '藍鎖'] },
+        { keys: ['solo leveling', 'ore dake level up', '俺だけレベルアップ'], zh: '我獨自升級', aliases: ['我獨自升級'] },
+        { keys: ['dandadan', 'ダンダダン'], zh: '膽大黨', aliases: ['膽大黨', '超自然武裝噹噠噹'] },
+        { keys: ['kaiju no. 8', 'kaijuu 8-gou', '怪獣8号'], zh: '怪獸 8 號', aliases: ['怪獸8號'] },
+        { keys: ['mashle', 'マッシュル'], zh: '肌肉魔法使-MASHLE-', aliases: ['肌肉魔法使', '馬修'] },
+        { keys: ['dungeon meshi', 'delicious in dungeon', 'ダンジョン飯'], zh: '迷宮飯', aliases: ['迷宮飯'] },
+        { keys: ['kaguya-sama', 'かぐや様は告らせたい'], zh: '輝夜姬想讓人告白', aliases: ['輝夜姬', '輝夜大小姐'] },
+        { keys: ['mushoku tensei', '無職転生'], zh: '無職轉生', aliases: ['無職轉生', '無職'] },
+        { keys: ['tensei shitara slime', 'that time i got reincarnated as a slime', '転生したらスライム'], zh: '關於我轉生變成史萊姆這檔事', aliases: ['轉生史萊姆', '史萊姆', '萌王'] },
+        { keys: ['re:zero', 're:ゼロから始める異世界生活'], zh: 'Re:從零開始的異世界生活', aliases: ['re0', '從零開始', 're從零'] },
+        { keys: ['kono subarashii', 'konosuba', 'この素晴らしい世界に祝福を'], zh: '為美好的世界獻上祝福！', aliases: ['美好世界', 'konosuba'] },
+        { keys: ['overlord', 'オーバーロード'], zh: 'OVERLORD', aliases: ['不死者之王', '骨王', 'overlord'] },
+        { keys: ['tate no yuusha', 'shield hero', '盾の勇者の成り上がり'], zh: '盾之勇者成名錄', aliases: ['盾勇', '盾之勇者'] },
+        { keys: ['sword art online', 'ソードアート・オンライン'], zh: '刀劍神域', aliases: ['刀劍', 'sao'] },
+        { keys: ['death note', 'デスノート'], zh: '死亡筆記本', aliases: ['死亡筆記', '死筆'] },
+        { keys: ['one punch man', 'ワンパンマン'], zh: '一拳超人', aliases: ['一拳', 'opm'] },
+        { keys: ['mob psycho 100', 'モブサイコ100'], zh: '路人超能100', aliases: ['路人超能100', '靈能百分百'] },
+        { keys: ['tokyo ghoul', '東京喰種'], zh: '東京喰種', aliases: ['東京喰種', '喰種', '東京食屍鬼'] },
+        { keys: ['steins;gate', 'シュタインズ・ゲート'], zh: '命運石之門 Steins;Gate', aliases: ['命運石之門', '石頭門'] },
+        { keys: ['code geass', 'コードギアス'], zh: 'Code Geass 反叛的魯路修', aliases: ['魯路修', '反叛的魯路修', 'codegeass'] },
+        { keys: ['neon genesis evangelion', '新世紀エヴァンゲリオン'], zh: '新世紀福音戰士', aliases: ['福音戰士', 'eva'] },
+        { keys: ['jojo no kimyou na bouken', "jojo's bizarre adventure", 'ジョジョの奇妙な冒険', 'steel ball run', 'スティール・ボール・ラン'], zh: 'JoJo的奇妙冒險', aliases: ['jojo', 'jojo的奇妙冒險', '飆馬野郎', '石之海', '黃金之風', '不滅鑽石', '星塵遠征軍', '戰鬥潮流', '幻影血脈'] },
+        { keys: ['gintama', '銀魂'], zh: '銀魂', aliases: ['銀魂'] },
+        { keys: ['bungou stray dogs', 'bungo stray dogs', '文豪ストレイドッグス'], zh: '文豪野犬', aliases: ['文豪野犬', '文野'] },
+        { keys: ['black clover', 'ブラッククローバー'], zh: '黑色五葉草', aliases: ['黑色五葉草', '黑五'] },
+        { keys: ['dr. stone', 'dr.stone'], zh: 'Dr.STONE 新石紀', aliases: ['新石紀', '石紀元', 'drstone'] },
+        { keys: ['enen no shouboutai', 'fire force', '炎炎ノ消防隊'], zh: '炎炎消防隊', aliases: ['炎炎消防隊'] },
+        { keys: ['tokyo revengers', '東京リベンジャーズ'], zh: '東京復仇者', aliases: ['東京復仇者', '東復'] },
+        { keys: ['wind breaker', 'ウィンドブレイカー'], zh: 'WIND BREAKER—防風少年—', aliases: ['防風少年', 'windbreaker'] },
+        { keys: ['vinland saga', 'ヴィンランド・サガ'], zh: '海盜戰記', aliases: ['海盜戰記', '冰海戰記'] },
+        { keys: ['violet evergarden', 'ヴァイオレット・エヴァーガーデン'], zh: '紫羅蘭永恆花園', aliases: ['紫羅蘭', '京紫'] },
+        { keys: ['shigatsu wa kimi no uso', 'your lie in april', '四月は君の嘘'], zh: '四月是你的謊言', aliases: ['四月是你的謊言', '四謊'] },
+        { keys: ['ansatsu kyoushitsu', 'assassination classroom', '暗殺教室'], zh: '暗殺教室', aliases: ['暗殺教室'] },
+        { keys: ['saiki kusuo', '斉木楠雄のΨ難'], zh: '齊木楠雄的災難', aliases: ['齊木楠雄'] },
+        { keys: ['kuroko no basket', "kuroko's basketball", '黒子のバスケ'], zh: '影子籃球員', aliases: ['影子籃球員', '黑子的籃球'] },
+        { keys: ['slam dunk', 'スラムダンク'], zh: '灌籃高手', aliases: ['灌籃高手', '男兒當入樽'] },
+        { keys: ['detective conan', 'meitantei conan', '名探偵コナン'], zh: '名偵探柯南', aliases: ['柯南', '名偵探柯南'] },
+        { keys: ['dragon ball', 'ドラゴンボール'], zh: '七龍珠', aliases: ['七龍珠', '龍珠'] },
+        { keys: ['fairy tail', 'フェアリーテイル'], zh: 'FAIRY TAIL 魔導少年', aliases: ['魔導少年', '妖精的尾巴', '妖尾'] },
+        { keys: ['nanatsu no taizai', 'seven deadly sins', '七つの大罪'], zh: '七大罪', aliases: ['七大罪'] },
+        { keys: ['yakusoku no neverland', 'promised neverland', '約束のネバーランド'], zh: '約定的夢幻島', aliases: ['約定的夢幻島', '夢幻島'] },
+        { keys: ['made in abyss', 'メイドインアビス'], zh: '來自深淵', aliases: ['來自深淵'] },
+        { keys: ['86: eighty-six', '86-エイティシックス-'], zh: '86—不存在的戰區—', aliases: ['86', '不存在的戰區'] },
+        { keys: ['lycoris recoil', 'リコリス・リコイル'], zh: 'Lycoris Recoil 莉可麗絲', aliases: ['莉可麗絲', 'lycoris'] },
+        { keys: ['cyberpunk: edgerunners', 'サイバーパンク'], zh: '電馭叛客：邊緣行者', aliases: ['邊緣行者', '電馭叛客'] },
+        { keys: ['horimiya', 'ホリミヤ'], zh: '堀與宮村', aliases: ['堀與宮村'] },
+        { keys: ['seishun buta yarou', 'rascal does not dream', '青春ブタ野郎'], zh: '青春豬頭少年', aliases: ['青春豬頭少年', '兔女郎學姊'] },
+        { keys: ['gotoubun no hanayome', 'quintessential quintuplets', '五等分の花嫁'], zh: '五等分的新娘', aliases: ['五等分', '五等分的新娘', '五等分的花嫁'] },
+        { keys: ['sono bisque doll', 'my dress-up darling', 'その着せ替え人形は恋をする'], zh: '戀上換裝娃娃', aliases: ['戀上換裝娃娃', '更衣人偶'] },
+        { keys: ['boku no kokoro no yabai yatsu', 'dangers in my heart', '僕の心のヤバイやつ'], zh: '我內心的糟糕念頭', aliases: ['我內心的糟糕念頭', '我心危'] },
+        { keys: ['make heroine', 'too many losing heroines', '負けヒロインが多すぎる'], zh: '敗北女角太多了！', aliases: ['敗北女角'] },
+        { keys: ['tokidoki bosotto russia', 'alya sometimes hides', '時々ボソッとロシア語'], zh: '不時輕聲地以俄語遮羞的鄰座艾莉同學', aliases: ['艾莉同學', '俄語遮羞'] },
+        { keys: ['kage no jitsuryokusha', 'eminence in shadow', '陰の実力者になりたくて'], zh: '想要成為影之強者！', aliases: ['影之強者'] },
+        { keys: ['youkoso jitsuryoku', 'classroom of the elite', 'ようこそ実力至上主義の教室へ'], zh: '歡迎來到實力至上主義的教室', aliases: ['實教', '實力至上主義的教室'] },
+        { keys: ['yahari ore no seishun', 'oregairu', 'やはり俺の青春ラブコメ'], zh: '果然我的青春戀愛喜劇搞錯了。', aliases: ['果青', '大春物'] },
+        { keys: ['monogatari', '化物語', '傷物語', '偽物語'], zh: '物語系列', aliases: ['化物語', '物語系列'] },
+        { keys: ['fate/zero', 'fate/stay night', 'fate/grand order'], zh: 'Fate 系列', aliases: ['fate', '命運停駐之夜', 'fatezero', 'ubw'] },
+        { keys: ['psycho-pass', 'サイコパス'], zh: 'PSYCHO-PASS 心靈判官', aliases: ['心靈判官', '心理測量者', 'psychopass'] },
+        { keys: ['kiseijuu', 'parasyte', '寄生獣'], zh: '寄生獸', aliases: ['寄生獸'] },
+        { keys: ['natsume yuujinchou', '夏目友人帳'], zh: '夏目友人帳', aliases: ['夏目友人帳'] },
+        { keys: ['mushishi', '蟲師'], zh: '蟲師', aliases: ['蟲師'] },
+        { keys: ['hyouka', '氷菓'], zh: '冰菓', aliases: ['冰菓', '冰果'] },
+        { keys: ['clannad', 'クラナド'], zh: 'CLANNAD', aliases: ['clannad'] },
+        { keys: ['anohana', 'ano hi mita hana', 'あの日見た花の名前を僕達はまだ知らない'], zh: '未聞花名', aliases: ['未聞花名', '我們仍未知道那天所看見的花名', '那朵花'] },
+        { keys: ['toradora', 'とらドラ'], zh: 'TIGER×DRAGON！龍與虎', aliases: ['龍與虎', 'toradora'] },
+        { keys: ['shokugeki no souma', 'food wars', '食戟のソーマ'], zh: '食戟之靈', aliases: ['食戟之靈'] },
+        { keys: ['fruits basket', 'フルーツバスケット'], zh: '魔法水果籃', aliases: ['水果籃子', '魔法水果籃'] },
+        { keys: ['noragami', 'ノラガミ'], zh: '流浪神差', aliases: ['流浪神差', '野良神'] },
+        { keys: ['ao no exorcist', 'blue exorcist', '青の祓魔師'], zh: '青之驅魔師', aliases: ['青之驅魔師'] },
+        { keys: ['soul eater', 'ソウルイーター'], zh: '噬魂者', aliases: ['噬魂者'] },
+        { keys: ['katekyo hitman reborn', '家庭教師ヒットマン'], zh: '家庭教師 HITMAN REBORN!', aliases: ['家庭教師', '家教'] },
+        { keys: ['kuroshitsuji', 'black butler', '黒執事'], zh: '黑執事', aliases: ['黑執事'] },
+        { keys: ['d.gray-man', 'ディー・グレイマン'], zh: '驅魔少年', aliases: ['驅魔少年'] },
+        { keys: ['inuyasha', '犬夜叉'], zh: '犬夜叉', aliases: ['犬夜叉'] },
+        { keys: ['yu yu hakusho', 'yuu yuu hakusho', '幽☆遊☆白書'], zh: '幽遊白書', aliases: ['幽遊白書'] },
+        { keys: ['rurouni kenshin', 'るろうに剣心'], zh: '神劍闖江湖', aliases: ['神劍闖江湖', '浪客劍心'] },
+        { keys: ['hajime no ippo', 'はじめの一歩'], zh: '第一神拳', aliases: ['第一神拳'] },
+        { keys: ['yowamushi pedal', '弱虫ペダル'], zh: '飆速宅男', aliases: ['飆速宅男'] },
+        { keys: ['kaze ga tsuyoku fuiteiru', 'run with the wind', '風が強く吹いている'], zh: '強風吹拂', aliases: ['強風吹拂'] },
+        { keys: ['ao ashi', 'アオアシ'], zh: '青之蘆葦', aliases: ['青之蘆葦'] },
+        { keys: ['major', 'メジャー'], zh: '棒球大聯盟', aliases: ['棒球大聯盟'] },
+        { keys: ['chihayafuru', 'ちはやふる'], zh: '花牌情緣', aliases: ['花牌情緣'] },
+        { keys: ['sangatsu no lion', 'march comes in like a lion', '3月のライオン'], zh: '3月的獅子', aliases: ['3月的獅子', '三月的獅子'] },
+        { keys: ['golden kamuy', 'ゴールデンカムイ'], zh: '黃金神威', aliases: ['黃金神威'] },
+        { keys: ['ousama ranking', 'ranking of kings', '王様ランキング'], zh: '國王排名', aliases: ['國王排名'] },
+        { keys: ['jigokuraku', "hell's paradise", '地獄楽'], zh: '地獄樂', aliases: ['地獄樂'] },
+        { keys: ['summertime render', 'サマータイムレンダ'], zh: '夏日時光', aliases: ['夏日時光'] },
+        { keys: ['hataraku saibou', 'cells at work', 'はたらく細胞'], zh: '工作細胞', aliases: ['工作細胞'] },
+        { keys: ['jibaku shounen hanako', 'toilet-bound hanako', '地縛少年花子くん'], zh: '地縛少年花子君', aliases: ['地縛少年花子君', '花子君'] },
+        { keys: ['mairimashita! iruma', 'welcome to demon school', '魔入りました!入間くん'], zh: '入間同學入魔了！', aliases: ['入間同學', '入間同學入魔了'] },
+        { keys: ['yuru camp', 'laid-back camp', 'ゆるキャン'], zh: '搖曳露營△', aliases: ['搖曳露營'] },
+        { keys: ['kobayashi-san chi no maid dragon', '小林さんちのメイドラゴン'], zh: '小林家的龍女僕', aliases: ['小林家的龍女僕', '龍女僕'] },
+        { keys: ['k-on!', 'けいおん!'], zh: 'K-ON！輕音部', aliases: ['輕音部', '輕音少女', 'kon'] },
+        { keys: ['suzumiya haruhi', '涼宮ハルヒ'], zh: '涼宮春日的憂鬱', aliases: ['涼宮春日'] },
+        { keys: ['kakegurui', '賭ケグルイ'], zh: '狂賭之淵', aliases: ['狂賭之淵'] },
+        { keys: ['shangri-la frontier', 'シャングリラ・フロンティア'], zh: '香格里拉·開拓異境', aliases: ['香格里拉', '香格里拉開拓異境'] },
+        { keys: ['date a live', 'デート・ア・ライブ'], zh: '約會大作戰', aliases: ['約會大作戰'] },
+        { keys: ['toaru kagaku no railgun', 'certain scientific railgun', 'とある科学の超電磁砲'], zh: '科學超電磁砲', aliases: ['超電磁砲', '科學超電磁砲'] },
+        { keys: ['toaru majutsu no index', 'certain magical index', 'とある魔術の禁書目録'], zh: '魔法禁書目錄', aliases: ['魔法禁書目錄', '魔禁'] },
+        { keys: ['tengen toppa gurren lagann', '天元突破グレンラガン'], zh: '天元突破 紅蓮螺巖', aliases: ['天元突破', '紅蓮螺巖'] },
+        { keys: ['mahou shoujo madoka', '魔法少女まどか☆マギカ'], zh: '魔法少女小圓', aliases: ['魔法少女小圓', '小圓'] },
+        { keys: ['kimi no na wa', 'your name.', '君の名は'], zh: '你的名字。', aliases: ['你的名字', '君名'] },
+        { keys: ['koe no katachi', 'a silent voice', '聲の形'], zh: '聲之形', aliases: ['聲之形'] },
+        { keys: ['suzume no tojimari', 'すずめの戸締まり'], zh: '鈴芽之旅', aliases: ['鈴芽之旅'] },
+        { keys: ['tenki no ko', 'weathering with you', '天気の子'], zh: '天氣之子', aliases: ['天氣之子'] },
+        { keys: ['sen to chihiro', 'spirited away', '千と千尋の神隠し'], zh: '神隱少女', aliases: ['神隱少女'] },
+        { keys: ['howl no ugoku shiro', "howl's moving castle", 'ハウルの動く城'], zh: '霍爾的移動城堡', aliases: ['霍爾的移動城堡'] },
+        { keys: ['mononoke hime', 'princess mononoke', 'もののけ姫'], zh: '魔法公主', aliases: ['魔法公主'] },
+        { keys: ['tonari no totoro', 'my neighbor totoro', 'となりのトトロ'], zh: '龍貓', aliases: ['龍貓'] },
+        { keys: ['monster', 'モンスター'], zh: '怪物 MONSTER', aliases: ['怪物', 'monster'] },
+        { keys: ['berserk', 'ベルセルク'], zh: '烙印勇士', aliases: ['烙印勇士', '劍風傳奇'] },
+        { keys: ['cowboy bebop', 'カウボーイビバップ'], zh: '星際牛仔 Cowboy Bebop', aliases: ['星際牛仔'] },
+        { keys: ['samurai champloo', 'サムライチャンプルー'], zh: '混沌武士', aliases: ['混沌武士'] },
+        { keys: ['odd taxi', 'オッドタクシー'], zh: '奇巧計程車', aliases: ['奇巧計程車'] },
+        { keys: ['tengoku daimakyou', 'heavenly delusion', '天国大魔境'], zh: '天國大魔境', aliases: ['天國大魔境'] },
+        { keys: ['houseki no kuni', 'land of the lustrous', '宝石の国'], zh: '寶石之國', aliases: ['寶石之國'] },
+        { keys: ['ouran koukou host club', '桜蘭高校ホスト部'], zh: '櫻蘭高校男公關部', aliases: ['櫻蘭高校男公關部', '櫻蘭'] },
+        { keys: ['kami-sama hajimemashita', 'kamisama kiss', '神様はじめました'], zh: '元氣少女緣結神', aliases: ['元氣少女緣結神', '元氣少女'] },
+        { keys: ['kimi ni todoke', '君に届け'], zh: '只想告訴你', aliases: ['只想告訴你'] },
+        { keys: ['skip to loafer', 'skip and loafer', 'スキップとローファー'], zh: '躍動青春', aliases: ['躍動青春'] },
+        { keys: ['blue period', 'ブルーピリオド'], zh: '藍色時期', aliases: ['藍色時期'] },
+        { keys: ['ao no hako', 'blue box', 'アオのハコ'], zh: '青春之箱', aliases: ['青春之箱', '藍箱'] },
+        { keys: ['sakamoto days', 'サカモトデイズ'], zh: '坂本日常', aliases: ['坂本日常'] },
+        { keys: ['chi. -chikyuu no undou', 'orb: on the movements of the earth', 'チ。―地球の運動について―'], zh: '地。—關於地球的運動—', aliases: ['關於地球的運動', '地球的運動'] },
+        { keys: ['uma musume', 'ウマ娘'], zh: '賽馬娘 Pretty Derby', aliases: ['賽馬娘'] },
+        { keys: ['world trigger', 'ワールドトリガー'], zh: '境界觸發者', aliases: ['境界觸發者'] },
+        { keys: ['akame ga kill', 'アカメが斬る'], zh: '斬！赤紅之瞳', aliases: ['斬赤紅之瞳', '赤紅之瞳'] },
+        { keys: ['kill la kill', 'キルラキル'], zh: 'KILL la KILL 雙斬少女', aliases: ['雙斬少女', 'killlakill'] },
+        { keys: ['guilty crown', 'ギルティクラウン'], zh: '罪惡王冠', aliases: ['罪惡王冠'] },
+        { keys: ['kyoukai no kanata', 'beyond the boundary', '境界の彼方'], zh: '境界的彼方', aliases: ['境界的彼方'] },
+        { keys: ['death parade', 'デス・パレード'], zh: '死亡遊行', aliases: ['死亡遊行'] },
+        { keys: ['no game no life', 'ノーゲーム・ノーライフ'], zh: 'NO GAME NO LIFE 遊戲人生', aliases: ['遊戲人生', 'ngnl'] },
+        { keys: ['boku dake ga inai machi', 'erased', '僕だけがいない街'], zh: '只有我不存在的城市', aliases: ['只有我不存在的城市'] },
+        { keys: ['durarara', 'デュラララ'], zh: '無頭騎士異聞錄 DuRaRaRa!!', aliases: ['無頭騎士異聞錄'] },
+        { keys: ['pokemon', 'pokémon', 'ポケットモンスター'], zh: '寶可夢', aliases: ['寶可夢', '神奇寶貝'] },
+        { keys: ['digimon', 'デジモン'], zh: '數碼寶貝', aliases: ['數碼寶貝'] },
+        { keys: ['yu-gi-oh', '遊☆戯☆王'], zh: '遊戲王', aliases: ['遊戲王'] },
+        { keys: ['cardcaptor sakura', 'カードキャプターさくら'], zh: '庫洛魔法使', aliases: ['庫洛魔法使', '魔卡少女櫻'] },
+        { keys: ['sailor moon', '美少女戦士セーラームーン'], zh: '美少女戰士', aliases: ['美少女戰士'] },
+        { keys: ['tennis no oujisama', 'prince of tennis', 'テニスの王子様'], zh: '網球王子', aliases: ['網球王子'] },
+        { keys: ['hikaru no go', 'ヒカルの碁'], zh: '棋靈王', aliases: ['棋靈王', '棋魂'] }
+      ];
+
+      function matchFranchiseRule(media) {
+        const hay = [
+          media.title && media.title.romaji,
+          media.title && media.title.english,
+          media.title && media.title.native,
+          ...(Array.isArray(media.synonyms) ? media.synonyms : [])
+        ].filter(Boolean).join(' | ').toLowerCase();
+        return ZH_FRANCHISE_RULES.find((r) => r.keys.some((k) => hay.includes(k.toLowerCase()))) || null;
+      }
+
       function pickChineseTitle(media) {
+        const rule = matchFranchiseRule(media);
+        if (rule) return rule.zh;
         if (ZH_TITLE_BY_ID[media.id]) return ZH_TITLE_BY_ID[media.id];
         if (Array.isArray(media.synonyms)) {
           const zhSyn = media.synonyms.find(
@@ -842,17 +1017,15 @@
       }
 
       async function fetchFreshAnimePool(onProgress) {
-        const sortModes = ['POPULARITY_DESC', 'FAVOURITES_DESC', 'SCORE_DESC'];
+        const sortModes = ['POPULARITY_DESC', 'FAVOURITES_DESC'];
         const chosenSort = sortModes[Math.floor(Math.random() * sortModes.length)];
-        const startPageOffset = Math.floor(Math.random() * 2); // 0 or 1 for extra freshness across rounds
 
         const selectedAnime = [];
         const selectedIds = new Set();
         const seenCharIds = new Set();
         const seenTitleKeys = new Set();
 
-        for (let step = 0; step < 12 && selectedAnime.length < 200; step++) {
-          const page = step + 1 + startPageOffset;
+        for (let page = 1; page <= 12 && selectedAnime.length < 200; page++) {
           const pct = Math.min(92, Math.round((selectedAnime.length / 200) * 85) + 8);
           onProgress(pct, `正在重新抓取全新日本動漫題庫（已收錄 ${selectedAnime.length} / 200 部）...`);
 
@@ -862,10 +1035,13 @@
           for (const m of mediaList) {
             if (selectedAnime.length >= 200) break;
             const relEdges = (m.relations && m.relations.edges) || [];
-            const hasSelectedRelated = relEdges.some(
-              (e) => (e.relationType === 'PREQUEL' || e.relationType === 'PARENT' || e.relationType === 'ALTERNATIVE') && e.node && selectedIds.has(e.node.id)
+            // Skip sequels (any PREQUEL) or already-selected related entries so every anime is a clean main title
+            const isSequelOrRelated = relEdges.some(
+              (e) =>
+                e.relationType === 'PREQUEL' ||
+                ((e.relationType === 'PARENT' || e.relationType === 'ALTERNATIVE') && e.node && selectedIds.has(e.node.id))
             );
-            if (hasSelectedRelated) continue;
+            if (isSequelOrRelated) continue;
 
             const charEdges = (m.characters && m.characters.edges) || [];
             const validChars = [];
@@ -893,16 +1069,18 @@
             seenTitleKeys.add(titleKey);
             validChars.forEach((c) => seenCharIds.add(c.id));
 
+            const rule = matchFranchiseRule(m);
             const cleanSyns = Array.isArray(m.synonyms)
               ? m.synonyms.filter((x) => typeof x === 'string' && x.length <= 60).slice(0, 8)
               : [];
+            const ruleAliases = rule ? [rule.zh, ...(rule.aliases || [])] : [];
             selectedAnime.push({
               id: m.id,
               zh: zhTitle,
               native: (m.title && m.title.native) || '',
               en: (m.title && m.title.english) || '',
               romaji: (m.title && m.title.romaji) || '',
-              synonyms: cleanSyns,
+              synonyms: [...cleanSyns, ...ruleAliases],
               chars: validChars.slice(0, 3)
             });
           }
@@ -1016,7 +1194,7 @@
         '渊':'淵','约':'約','岛':'島','纪':'紀','队':'隊','复':'復','风':'風','银':'銀',
         '纪':'紀','圆':'圓','险':'險','导':'導','齐':'齊','难':'難','测':'測','量':'量',
         '物':'物','闻':'聞','帐':'帳','篮':'籃','员':'員','侦':'偵','龙':'龍','恋':'戀',
-        '装':'裝','实':'實','强':'強','馆':'館','归':'歸','来':'來','国':'國','黄':'黃'
+        '装':'裝','实':'實','强':'強','馆':'館','归':'歸','来':'來','国':'國','黄':'黃','钻':'鑽','牌':'牌','篮':'籃','网':'網','垒':'壘','虫':'蟲','樱':'櫻','兰':'蘭','马':'馬','宝':'寶','数':'數','码':'碼','贝':'貝','游':'遊','戏':'戲','圣':'聖','斗':'鬥','驱':'驅','魔':'魔','执':'執','银':'銀','魂':'魂','猎':'獵','贼':'賊','斩':'斬','红':'紅','瞳':'瞳','罪':'罪','恶':'惡','皇':'皇','冠':'冠','境':'境','界':'界','触':'觸','发':'發','终':'終','结':'結','炽':'熾','天':'天','使':'使'
       };
 
       function normalizeAnswer(raw) {
@@ -1058,17 +1236,47 @@
         return Array.from(set);
       }
 
+      const PARTIAL_STOPWORDS = new Set([
+        '我的', '你的', '我們', '關於', '這個', '那個', '一個', '什麼', '不會', '不是', '沒有', '可以', '真的',
+        'the', 'and', 'for', 'you', 'are', 'not', 'with'
+      ]);
+
+      function toPhoneticKey(normStr) {
+        if (!normStr) return '';
+        if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+          try {
+            const py = window.pinyinPro.pinyin(normStr, { toneType: 'none', v: true });
+            return String(py || '').toLowerCase().replace(/[^a-z0-9\u3040-\u30ff]/g, '');
+          } catch (e) {}
+        }
+        return normStr;
+      }
+
       function isAnswerMatch(userInput, acceptedAnswers) {
         const norm = normalizeAnswer(userInput);
         if (!norm || norm.length < 2) return false;
+
+        // 1. Exact normalized match (also covers short exact titles like "86")
         if (acceptedAnswers.includes(norm)) return true;
-        // Forgiving substring match when input is reasonably specific (>= 3 CJK chars or >= 5 chars)
-        const hasCJK = /[一-鿿぀-ヿ]/.test(norm);
-        const minLen = hasCJK ? 3 : 5;
-        if (norm.length >= minLen) {
-          return acceptedAnswers.some((ans) => ans.includes(norm) || (ans.length >= minLen && norm.includes(ans)));
+
+        const hasCJK = /[\u4e00-\u9fff\u3040-\u30ff]/.test(norm);
+        const minLen = hasCJK ? 2 : 3;
+        if (norm.length < minLen || PARTIAL_STOPWORDS.has(norm)) return false;
+
+        // 2. Partial match: any part of the true title counts (e.g. "jojo" or "飆馬野郎")
+        if (acceptedAnswers.some((ans) => ans.includes(norm) || (ans.length >= minLen && norm.includes(ans)))) {
+          return true;
         }
-        return false;
+
+        // 3. Homophone match (同音錯字也算對, e.g. 黑色五夜草 == 黑色五葉草, 彪馬野狼 == 飆馬野郎)
+        const userPy = toPhoneticKey(norm);
+        if (!userPy || userPy.length < 4) return false;
+
+        return acceptedAnswers.some((ans) => {
+          const ansPy = toPhoneticKey(ans);
+          if (!ansPy) return false;
+          return ansPy === userPy || ansPy.includes(userPy) || (ansPy.length >= 4 && userPy.includes(ansPy));
+        });
       }
 
       function buildSeededQuestions(animePool, seed, count, lang) {
