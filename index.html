@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>日本動漫角色 1～5 人填空搶答｜200 部日本動漫 300 題</title>
+  <title>日本動漫角色 1～5 人同步搶答｜300+ 部日本動漫 50~300 題</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.27.0/dist/index.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
 
@@ -128,14 +127,18 @@
           <div class="text-sm font-extrabold tracking-tight text-white sm:text-base group-hover:text-indigo-300 transition-colors">
             動漫角色 1～5 人即時搶答
           </div>
-          <div class="text-[11px] text-slate-400">限定日本動漫 200 部 · 300 題填空搶答 · 每題 40 秒</div>
+          <div class="text-[11px] text-slate-400">日本動漫 300+ 部 · 每題 20 秒 · 滿分 100 分（每秒扣 5 分）</div>
         </div>
       </button>
 
-      <div class="flex items-center gap-2">
-        <span id="netBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs font-medium text-slate-300">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="headerRoomCodeBtn" type="button" title="點擊複製目前房號（可讓好友中途加入或重連）" class="inline-flex items-center gap-1 rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-1 font-mono text-[11px] sm:text-xs font-extrabold text-amber-300 hover:bg-amber-500/25 transition-colors">
+          <span>房號</span>
+          <span id="headerRoomCodeText">---</span>
+        </button>
+        <span id="netBadge" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-slate-300">
           <span id="netDot" class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="netStatusText">建立同步房間中...</span>
+          <span id="netStatusText">連線中...</span>
         </span>
         <span id="poolBadge" class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs font-medium text-slate-300">
           <span class="h-2 w-2 rounded-full bg-slate-500" id="poolDot"></span>
@@ -156,6 +159,27 @@
 
     <!-- ==================== VIEW 1: LOBBY ==================== -->
     <section id="lobbyView" class="space-y-5 animate-pop">
+
+      <!-- Return to Ongoing Game Banner (shown if you left an ongoing match early) -->
+      <div id="rejoinBanner" class="hidden rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-emerald-500/20 via-cyan-500/15 to-indigo-500/15 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-xl">🔁</span>
+            <div>
+              <div class="text-sm font-extrabold text-white" id="rejoinBannerTitle">剛才的對戰仍在進行中！</div>
+              <div class="text-xs text-slate-300" id="rejoinBannerSub">你可以隨時重返這局遊戲，原本定格的分數會繼續累積。</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="rejoinGameBtn" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-extrabold text-white">
+              🔁 自動重連上局進行中的遊戲
+            </button>
+            <button id="dismissRejoinBtn" type="button" class="rounded-xl border border-slate-600 bg-slate-900/80 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white">
+              關閉
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- Guest Joined Banner -->
       <div id="guestBanner" class="hidden rounded-2xl border border-cyan-400/40 bg-gradient-to-r from-cyan-500/15 via-indigo-500/15 to-pink-500/15 p-4">
@@ -185,20 +209,20 @@
                 <span>•</span>
                 <span>👥 1～5 人同步畫面</span>
                 <span>•</span>
-                <span>⏱ 每題 40 秒倒數</span>
+                <span>⏱ 每題 20 秒倒數</span>
                 <span>•</span>
-                <span>👑 搶答獨拿制</span>
+                <span>⚡ 滿分 100 分（每秒 -5）</span>
               </div>
               <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
                 看角色猜動漫名<br />
                 <span class="bg-gradient-to-r from-indigo-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">
-                  200 部日本動漫 · 300 題填空搶答
+                  海量日本動漫 · 50～300 題同步對戰
                 </span>
               </h1>
               <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                <li>• <strong class="text-white">1 人就能開局，最多 5 人同畫面</strong>看角色圖直接填空輸入動漫名（中／日／英／常見簡稱皆可）。</li>
-                <li>• 每題最多倒數 <strong class="text-amber-300">40 秒</strong>，從 0 分開始往上加，答對一題得 <strong class="text-emerald-300">+1 分</strong>，答錯不扣分。</li>
-                <li>• <strong class="text-emerald-300">提早答對獨拿分數</strong>並立即公布正解進下一題；若全員答錯或超時也立即揭曉進下一題！</li>
+                <li>• <strong class="text-white">1 人就能開局，最多 5 人同畫面</strong>，支援<strong class="text-cyan-300">中途加入</strong>與<strong class="text-cyan-300">退出後重返戰局</strong>。</li>
+                <li>• 每題限時 <strong class="text-amber-300">20 秒</strong>、每人都能作答！滿分 <strong class="text-emerald-300">100 分</strong>，每過 1 秒減 5 分，答錯或放棄 0 分（不扣分）。</li>
+                <li>• <strong class="text-emerald-300">繁中／簡中／日文／英文與部分關鍵字皆算對</strong>（錯字不算對）；全員作答完或超時立即揭曉正解進下一題！</li>
               </ul>
             </div>
 
@@ -250,7 +274,7 @@
 
             <!-- Join Another Room -->
             <div class="border-t border-slate-700/60 pt-3 space-y-2">
-              <label for="joinInput" class="block text-xs font-medium text-slate-300">加入好友房間（貼上邀請連結或房號）</label>
+              <label for="joinInput" class="block text-xs font-medium text-slate-300">加入好友房間／中途加入／斷線重連（輸入房號或連結）</label>
               <div class="flex gap-2">
                 <input id="joinInput" type="text" placeholder="例如 ANI-7K3P9 或整段連結..."
                   class="w-full rounded-xl border border-slate-700 bg-slate-950/75 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-pink-400 focus:outline-none" />
@@ -266,18 +290,21 @@
 
       <!-- Room Settings Grid (Host editable, Guest synced read-only) -->
       <div class="grid gap-4 md:grid-cols-3" id="settingsPanel">
-        <!-- Question Count -->
+        <!-- Question Count: 50 / 100 / 150 / 200 / 250 / 300 -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">題數模式</h2>
-            <span class="text-[11px] text-slate-400">限定日本 200 部</span>
+            <h2 class="text-sm font-bold text-white">題數選擇（房主設定）</h2>
+            <span class="text-[11px] text-slate-400">海量日本動漫</span>
           </div>
           <div class="grid grid-cols-3 gap-2" id="countGroup">
-            <button type="button" data-count="30" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">30 題</button>
+            <button type="button" data-count="50" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">50 題</button>
             <button type="button" data-count="100" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">100 題</button>
+            <button type="button" data-count="150" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">150 題</button>
+            <button type="button" data-count="200" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">200 題</button>
+            <button type="button" data-count="250" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">250 題</button>
             <button type="button" data-count="300" class="seg-btn active rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">300 題</button>
           </div>
-          <p class="text-[11px] text-slate-400">300 題完整涵蓋 200 部人氣動漫角色，順序由房號種子碼固定。</p>
+          <p class="text-[11px] text-slate-400">每次開局皆會重新抓取全新日本動漫題目與隨機順序。</p>
         </div>
 
         <!-- Title Language -->
@@ -305,7 +332,7 @@
             <button type="button" data-pace="2200" class="seg-btn active rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">標準 2.2s</button>
             <button type="button" data-pace="3200" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">輕鬆 3.2s</button>
           </div>
-          <p class="text-[11px] text-slate-400">有人答對、全員答錯或 40 秒時間到，揭曉正解後自動同步下一題。</p>
+          <p class="text-[11px] text-slate-400">全員作答完或 20 秒時間到，揭曉正解後自動同步進入下一題。</p>
         </div>
       </div>
 
@@ -368,7 +395,12 @@
             <div class="h-5 w-px bg-slate-700/80"></div>
             <div class="flex items-baseline gap-1.5">
               <span class="text-[11px] text-slate-400">倒數</span>
-              <span id="hudCountdown" class="text-base sm:text-xl font-black font-mono text-cyan-300">40.0s</span>
+              <span id="hudCountdown" class="text-base sm:text-xl font-black font-mono text-cyan-300">20.0s</span>
+            </div>
+            <div class="h-5 w-px bg-slate-700/80"></div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-[11px] text-slate-400">目前可得</span>
+              <span id="hudPotentialPts" class="text-base sm:text-lg font-black font-mono text-amber-300">100</span>
             </div>
             <div class="h-5 w-px bg-slate-700/80"></div>
             <div class="flex items-baseline gap-1.5">
@@ -378,9 +410,10 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="hidden md:inline-block rounded-lg bg-slate-800/90 px-2.5 py-1 font-mono text-[11px] text-slate-400">
-              房號：<span id="hudSeed" class="text-slate-200"></span>
-            </span>
+            <button id="hudRoomCopyBtn" type="button" title="點擊複製房號" class="inline-flex items-center gap-1 rounded-xl border border-amber-400/40 bg-amber-500/15 px-2.5 py-1.5 font-mono text-[11px] font-extrabold text-amber-300 hover:bg-amber-500/25 transition-colors">
+              <span>房號</span>
+              <span id="hudSeed" class="text-amber-200"></span>
+            </button>
             <button id="pauseVoteBtn" type="button" class="hidden rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition-colors">
               ⏸ 暫停
             </button>
@@ -446,8 +479,15 @@
 
           <!-- Reveal Banner (placed cleanly in normal flow so it NEVER covers the image or typing box) -->
           <div id="feedbackBanner" class="hidden rounded-2xl px-4 py-2.5 border text-sm font-bold animate-pop">
-            <div id="feedbackMain" class="text-sm sm:text-base font-extrabold"></div>
-            <div id="feedbackSub" class="mt-0.5 text-xs opacity-90"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div id="feedbackMain" class="text-sm sm:text-base font-extrabold"></div>
+                <div id="feedbackSub" class="mt-0.5 text-xs opacity-90"></div>
+              </div>
+              <button id="skipRevealBtn" type="button" class="hidden shrink-0 rounded-xl bg-white/20 hover:bg-white/30 px-3 py-1.5 text-xs font-extrabold text-white transition-colors">
+                下一題 ⏭
+              </button>
+            </div>
           </div>
 
           <!-- Fill-in-the-Blank Answer Box -->
@@ -470,8 +510,8 @@
           </form>
 
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
-            <span>按 <kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200 font-mono">Enter</kbd> 送出 ｜ 打出部分關鍵字或同音錯字也算對</span>
-            <span id="myStatusHint" class="font-semibold text-indigo-300">答對 +1 分、答錯不扣分，最先答對者獨拿！</span>
+            <span>按 <kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200 font-mono">Enter</kbd> 送出 ｜ 支援繁簡英日與部分關鍵字（錯字不算對）</span>
+            <span id="myStatusHint" class="font-semibold text-indigo-300">每人都能答！滿分 100 分，每秒 -5 分，放棄 0 分</span>
           </div>
         </div>
 
@@ -509,6 +549,9 @@
 
         <!-- Top 3 Podium (shown when >= 2 players, or single champion card) -->
         <div id="podiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto items-end"></div>
+
+        <!-- Match MVP Badges -->
+        <div id="mvpBadgesRow" class="hidden flex flex-wrap justify-center gap-2.5 max-w-3xl mx-auto"></div>
 
         <!-- Full 1-5 Players Ranking Table -->
         <div class="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-900/75 text-left">
@@ -550,6 +593,18 @@
     </section>
 
   </main>
+
+  <!-- In-page Start Game Confirmation Modal (for Host) -->
+  <div id="startConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 space-y-4 animate-pop">
+      <h3 class="text-lg font-extrabold text-white">是否要開始遊戲？</h3>
+      <p class="text-sm text-slate-300" id="startConfirmDesc">目前房間共 1 位玩家，確定要直接開始這輪對戰嗎？</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancelStartBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-5 py-2 text-xs font-bold text-slate-200 hover:text-white">否（留在組隊畫面）</button>
+        <button id="confirmStartBtn" type="button" class="btn-primary rounded-xl px-5 py-2 text-xs font-extrabold text-white">是（直接開始）</button>
+      </div>
+    </div>
+  </div>
 
   <!-- In-page Early End Confirmation Modal -->
   <div id="quitModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
@@ -620,7 +675,7 @@
       };
 
       const MAX_PLAYERS = 5;
-      const QUESTION_DURATION_MS = 40000;
+      const QUESTION_DURATION_MS = 20000;
       const PLAYER_COLORS = ['#818cf8', '#f472b6', '#34d399', '#fbbf24', '#38bdf8'];
       const BOT_NAMES = ['秋葉原速手', '二次元百科', '雷姆教主', '芙莉蓮旅人', '五條悟粉絲'];
 
@@ -949,7 +1004,104 @@
         { keys: ['cardcaptor sakura', 'カードキャプターさくら'], zh: '庫洛魔法使', aliases: ['庫洛魔法使', '魔卡少女櫻'] },
         { keys: ['sailor moon', '美少女戦士セーラームーン'], zh: '美少女戰士', aliases: ['美少女戰士'] },
         { keys: ['tennis no oujisama', 'prince of tennis', 'テニスの王子様'], zh: '網球王子', aliases: ['網球王子'] },
-        { keys: ['hikaru no go', 'ヒカルの碁'], zh: '棋靈王', aliases: ['棋靈王', '棋魂'] }
+        { keys: ['hikaru no go', 'ヒカルの碁'], zh: '棋靈王', aliases: ['棋靈王', '棋魂'] },
+        { keys: ['doraemon', 'ドラえもん'], zh: '哆啦A夢', aliases: ['哆啦a夢', '小叮噹'] },
+        { keys: ['crayon shin-chan', 'クレヨンしんちゃん'], zh: '蠟筆小新', aliases: ['蠟筆小新', '小新'] },
+        { keys: ['chibi maruko', 'ちびまる子ちゃん'], zh: '櫻桃小丸子', aliases: ['櫻桃小丸子', '小丸子'] },
+        { keys: ['ranma 1/2', 'らんま1/2'], zh: '亂馬1/2', aliases: ['亂馬'] },
+        { keys: ['great teacher onizuka', 'gto'], zh: '麻辣教師 GTO', aliases: ['麻辣教師', 'gto'] },
+        { keys: ['bakuman', 'バクマン'], zh: '爆漫王', aliases: ['爆漫王', '食夢者'] },
+        { keys: ['barakamon', 'ばらかもん'], zh: '元氣囝仔', aliases: ['元氣囝仔'] },
+        { keys: ['gin no saji', 'silver spoon', '銀の匙'], zh: '銀之匙', aliases: ['銀之匙'] },
+        { keys: ['uchuu kyoudai', 'space brothers', '宇宙兄弟'], zh: '宇宙兄弟', aliases: ['宇宙兄弟'] },
+        { keys: ['nana', 'ナナ'], zh: 'NANA', aliases: ['nana'] },
+        { keys: ['nodame cantabile', 'のだめカンタービレ'], zh: '交響情人夢', aliases: ['交響情人夢'] },
+        { keys: ['honey and clover', 'hachimitsu to clover', 'ハチミツとクローバー'], zh: '蜂蜜幸運草', aliases: ['蜂蜜幸運草'] },
+        { keys: ['shirobako', 'シロバコ'], zh: 'SHIROBAKO 白箱', aliases: ['白箱'] },
+        { keys: ['sora yori mo tooi basho', 'a place further than the universe', '宇宙よりも遠い場所'], zh: '比宇宙更遠的地方', aliases: ['比宇宙更遠的地方', '南極'] },
+        { keys: ['nagi no asukara', 'a lull in the sea', '凪のあすから'], zh: '來自風平浪靜的明天', aliases: ['來自風平浪靜的明天'] },
+        { keys: ['plastic memories', 'プラスティック・メモリーズ'], zh: '可塑性記憶', aliases: ['可塑性記憶'] },
+        { keys: ['shuumatsu nani shitemasu ka', 'sukasuka', '終末なにしてますか'], zh: '末日時在做什麼？', aliases: ['末日時在做什麼', '末日三問'] },
+        { keys: ['ookami to koushinryou', 'spice and wolf', '狼と香辛料'], zh: '狼與辛香料', aliases: ['狼與辛香料'] },
+        { keys: ['log horizon', 'ログ・ホライズン'], zh: '記錄的地平線', aliases: ['記錄的地平線'] },
+        { keys: ['youjo senki', 'saga of tanya the evil', '幼女戦記'], zh: '幼女戰記', aliases: ['幼女戰記'] },
+        { keys: ['maou gakuin', 'misfit of demon king academy', '魔王学院の不適合者'], zh: '魔王學院的不適任者', aliases: ['魔王學院的不適任者', '魔王學院'] },
+        { keys: ['undead unluck', 'アンデッドアンラック'], zh: '不死不運', aliases: ['不死不運'] },
+        { keys: ['boukyaku battery', 'oblivion battery', '忘却バッテリー'], zh: '失憶投捕', aliases: ['失憶投捕'] },
+        { keys: ['medalist', 'メダリスト'], zh: '金牌得主', aliases: ['金牌得主'] },
+        { keys: ['bang dream! it\'s mygo', 'mygo!!!!!'], zh: 'BanG Dream! It\'s MyGO!!!!!', aliases: ['mygo', '邦邦'] },
+        { keys: ['girls band cry', 'ガールズバンドクライ'], zh: 'GIRLS BAND CRY', aliases: ['gbc', 'girlsbandcry'] },
+        { keys: ['love live', 'ラブライブ'], zh: 'Love Live!', aliases: ['lovelive'] },
+        { keys: ['yofukashi no uta', 'call of the night', 'よふかしのうた'], zh: '徹夜之歌', aliases: ['徹夜之歌'] },
+        { keys: ['isekai ojisan', 'uncle from another world', '異世界おじさん'], zh: '異世界歸來的舅舅', aliases: ['異世界舅舅', '異世界歸來的舅舅'] },
+        { keys: ['nichijou', '日常'], zh: '日常', aliases: ['日常'] },
+        { keys: ['chuunibyou demo koi ga shitai', '中二病でも恋がしたい'], zh: '中二病也想談戀愛！', aliases: ['中二病'] },
+        { keys: ['sakurasou no pet na kanojo', 'さくら荘のペットな彼女'], zh: '櫻花莊的寵物女孩', aliases: ['櫻花莊'] },
+        { keys: ['gekkan shoujo nozaki-kun', '月刊少女野崎くん'], zh: '月刊少女野崎同學', aliases: ['月刊少女野崎同學', '野崎同學'] },
+        { keys: ['himouto! umaru-chan', '干物妹!うまるちゃん'], zh: '干物妹！小埋', aliases: ['干物妹', '小埋'] },
+        { keys: ['yuri!!! on ice', 'ユーリ!!! on ice'], zh: '冰上的尤里', aliases: ['冰上的尤里'] },
+        { keys: ['banana fish', 'バナナフィッシュ'], zh: '香蕉魚 BANANA FISH', aliases: ['香蕉魚', 'bananafish'] },
+        { keys: ['dororo', 'どろろ'], zh: '多羅羅', aliases: ['多羅羅'] },
+        { keys: ['shinsekai yori', 'from the new world', '新世界より'], zh: '來自新世界', aliases: ['來自新世界'] },
+        { keys: ['ping pong the animation', 'ピンポン'], zh: '乒乓', aliases: ['乒乓'] },
+        { keys: ['baccano', 'バッカーノ'], zh: 'BACCANO! 大騷動!', aliases: ['大騷動', '永生之酒'] },
+        { keys: ['angel beats', 'エンジェルビーツ'], zh: 'Angel Beats!', aliases: ['angelbeats', '天使的脈動'] },
+        { keys: ['another', 'アナザー'], zh: 'Another', aliases: ['another'] },
+        { keys: ['mirai nikki', 'future diary', '未来日記'], zh: '未來日記', aliases: ['未來日記'] },
+        { keys: ['owari no seraph', 'seraph of the end', '終わりのセラフ'], zh: '終結的熾天使', aliases: ['終結的熾天使'] },
+        { keys: ['relife', 'リライフ'], zh: 'ReLIFE 重返17歲', aliases: ['relife', '重返17歲'] },
+        { keys: ['darling in the franxx', 'ダーリン・イン・ザ・フランキス'], zh: 'DARLING in the FRANXX', aliases: ['國家隊', 'darlinginthefranxx'] },
+        { keys: ['goblin slayer', 'ゴブリンスレイヤー'], zh: '哥布林殺手', aliases: ['哥布林殺手'] },
+        { keys: ['shinchou yuusha', 'cautious hero', '慎重勇者'], zh: '慎重勇者', aliases: ['慎重勇者'] },
+        { keys: ['ajin', '亜人'], zh: '亞人', aliases: ['亞人'] },
+        { keys: ['hataraku maou-sama', 'devil is a part-timer', 'はたらく魔王さま'], zh: '打工吧！魔王大人', aliases: ['打工吧魔王大人'] },
+        { keys: ['accel world', 'アクセル・ワールド'], zh: '加速世界', aliases: ['加速世界'] },
+        { keys: ['tonari no kaibutsu-kun', 'my little monster', 'となりの怪物くん'], zh: '鄰座的怪同學', aliases: ['鄰座的怪同學'] },
+        { keys: ['prison school', 'kangoku gakuen', '監獄学園'], zh: '監獄學園', aliases: ['監獄學園'] },
+        { keys: ['high school dxd', 'ハイスクールd×d'], zh: '惡魔高校 D×D', aliases: ['惡魔高校', 'dxd'] },
+        { keys: ['kanojo, okarishimasu', 'rent-a-girlfriend', '彼女、お借りします'], zh: '出租女友', aliases: ['出租女友'] },
+        { keys: ['yamada-kun to lv999', 'loving yamada at lv999', '山田くんとlv999の恋をする'], zh: '和山田談場Lv999的戀愛', aliases: ['和山田談場lv999的戀愛', '山田君'] },
+        { keys: ['mahouka koukou', 'irregular at magic high school', '魔法科高校の劣等生'], zh: '魔法科高中的劣等生', aliases: ['魔法科高中的劣等生', '魔劣'] },
+        { keys: ['free!', 'フリー'], zh: 'Free! 男子游泳部', aliases: ['free', '男子游泳部'] },
+        { keys: ['akira', 'アキラ'], zh: '阿基拉 AKIRA', aliases: ['阿基拉', 'akira'] },
+        { keys: ['ghost in the shell', 'koukaku kidoutai', '攻殻機動隊'], zh: '攻殼機動隊', aliases: ['攻殼機動隊'] },
+        { keys: ['serial experiments lain', 'レイン'], zh: '玲音 Serial Experiments Lain', aliases: ['玲音', 'lain'] },
+        { keys: ['majo no takkyuubin', "kiki's delivery service", '魔女の宅急便'], zh: '魔女宅急便', aliases: ['魔女宅急便'] },
+        { keys: ['hotaru no haka', 'grave of the fireflies', '火垂るの墓'], zh: '螢火蟲之墓', aliases: ['螢火蟲之墓'] },
+        { keys: ['charlotte', 'シャーロット'], zh: 'Charlotte 夏洛特', aliases: ['夏洛特', 'charlotte'] },
+        { keys: ['steins;gate 0'], zh: '命運石之門 0', aliases: ['命運石之門'] },
+        { keys: ['zankyou no terror', 'terror in resonance', '残響のテロル'], zh: '東京殘響', aliases: ['東京殘響'] },
+        { keys: ['ergo proxy', 'エルゴプラクシー'], zh: '死亡代理人', aliases: ['死亡代理人'] },
+        { keys: ['trigun', 'トライガン'], zh: '槍神 TRIGUN', aliases: ['槍神', 'trigun'] },
+        { keys: ['hellsing', 'ヘルシング'], zh: '厄夜怪客 HELLSING', aliases: ['厄夜怪客', 'hellsing'] },
+        { keys: ['claymore', 'クレイモア'], zh: '大劍 CLAYMORE', aliases: ['大劍', '獵魔戰記'] },
+        { keys: ['elfen lied', 'エルフェンリート'], zh: '妖精的旋律', aliases: ['妖精的旋律'] },
+        { keys: ['deadman wonderland', 'デッドマン・ワンダーランド'], zh: '死囚樂園', aliases: ['死囚樂園'] },
+        { keys: ['btooom', 'ブトゥーム'], zh: '驚爆遊戲 BTOOOM!', aliases: ['驚爆遊戲'] },
+        { keys: ['magi:', 'マギ'], zh: 'MAGI 魔奇少年', aliases: ['魔奇少年', 'magi'] },
+        { keys: ['beelzebub', 'べるぜバブ'], zh: '惡魔奶爸', aliases: ['惡魔奶爸'] },
+        { keys: ['toriko', 'トリコ'], zh: '美食獵人 TORIKO', aliases: ['美食獵人'] },
+        { keys: ['kekkai sensen', 'blood blockade battlefront', '血界戦線'], zh: '血界戰線', aliases: ['血界戰線', '幻界戰線'] },
+        { keys: ['granblue fantasy', 'グランブルーファンタジー'], zh: '碧藍幻想', aliases: ['碧藍幻想'] },
+        { keys: ['nier:automata', 'ニーア オートマタ'], zh: '尼爾：自動人形', aliases: ['尼爾', '尼爾自動人形'] },
+        { keys: ['pluto', 'プルートウ'], zh: 'PLUTO 冥王', aliases: ['冥王', 'pluto'] },
+        { keys: ['dorohedoro', 'ドロヘドロ'], zh: '異獸魔都', aliases: ['異獸魔都'] },
+        { keys: ['beastars', 'ビースターズ'], zh: 'BEASTARS 動物狂想曲', aliases: ['動物狂想曲', 'beastars'] },
+        { keys: ['bna:', 'brand new animal'], zh: 'BNA 動物新世代', aliases: ['動物新世代', 'bna'] },
+        { keys: ['great pretender', 'グレートプリテンダー'], zh: '大欺詐師', aliases: ['大欺詐師'] },
+        { keys: ['vivy:', 'ヴィヴィ'], zh: 'Vivy -Fluorite Eye\'s Song-', aliases: ['vivy', '薇薇'] },
+        { keys: ['vanitas no carte', 'case study of vanitas', 'ヴァニタスの手記'], zh: '瓦尼塔斯的手札', aliases: ['瓦尼塔斯的手札', '瓦尼塔斯'] },
+        { keys: ['moriarty the patriot', 'yuukoku no moriarty', '憂国のモリアーティ'], zh: '憂國的莫里亞蒂', aliases: ['憂國的莫里亞蒂', '莫里亞蒂'] },
+        { keys: ['sk8 the infinity', 'エスケーエイト'], zh: 'SK∞ 無限滑板', aliases: ['無限滑板', 'sk8'] },
+        { keys: ['insomniacs after school', 'kimi wa houkago insomnia', '君は放課後インソムニア'], zh: '放學後失眠的你', aliases: ['放學後失眠的你'] },
+        { keys: ['kubo-san', '久保さんは僕を許さない'], zh: '久保同學不放過我', aliases: ['久保同學不放過我'] },
+        { keys: ['tomo-chan', 'トモちゃんは女の子'], zh: '小智是女孩啦！', aliases: ['小智是女孩啦'] },
+        { keys: ['angel next door', 'otonari no tenshi', 'お隣の天使様'], zh: '關於我在無意間被隔壁的天使變成廢柴這件事', aliases: ['隔壁的天使', '鄰家天使'] },
+        { keys: ['shikimori', '可愛いだけじゃない式守さん'], zh: '式守同學不只可愛而已', aliases: ['式守同學'] },
+        { keys: ['komi-san', '古見さんは、コミュ症です'], zh: '古見同學是溝通魯蛇。', aliases: ['古見同學'] },
+        { keys: ['takagi-san', 'からかい上手の高木さん'], zh: '擅長捉弄人的高木同學', aliases: ['高木同學', '擅長捉弄人的高木同學'] },
+        { keys: ['nagatoro', 'イジらないで、長瀞さん'], zh: '不要欺負我，長瀞同學', aliases: ['長瀞同學'] },
+        { keys: ['uzaki-chan', '宇崎ちゃんは遊びたい'], zh: '宇崎學妹想要玩！', aliases: ['宇崎學妹'] }
       ];
 
       function matchFranchiseRule(media) {
@@ -1017,23 +1169,26 @@
       }
 
       async function fetchFreshAnimePool(onProgress) {
-        const sortModes = ['POPULARITY_DESC', 'FAVOURITES_DESC'];
+        const sortModes = ['POPULARITY_DESC', 'FAVOURITES_DESC', 'SCORE_DESC'];
         const chosenSort = sortModes[Math.floor(Math.random() * sortModes.length)];
+        const pageOffset = Math.floor(Math.random() * 5); // Randomize starting page (1..5) for massive variety across all JP anime!
+        const targetAnimeCount = 400;
 
         const selectedAnime = [];
         const selectedIds = new Set();
         const seenCharIds = new Set();
         const seenTitleKeys = new Set();
 
-        for (let page = 1; page <= 12 && selectedAnime.length < 200; page++) {
-          const pct = Math.min(92, Math.round((selectedAnime.length / 200) * 85) + 8);
-          onProgress(pct, `正在重新抓取全新日本動漫題庫（已收錄 ${selectedAnime.length} / 200 部）...`);
+        for (let step = 0; step < 20 && selectedAnime.length < targetAnimeCount; step++) {
+          const page = step + 1 + pageOffset;
+          const pct = Math.min(92, Math.round((selectedAnime.length / targetAnimeCount) * 85) + 8);
+          onProgress(pct, `正在重新抓取海量日本動漫新題庫（已收錄 ${selectedAnime.length} / ${targetAnimeCount} 部）...`);
 
           const mediaList = await fetchAniListPage(page, chosenSort);
           if (!mediaList.length) break;
 
           for (const m of mediaList) {
-            if (selectedAnime.length >= 200) break;
+            if (selectedAnime.length >= targetAnimeCount) break;
             const relEdges = (m.relations && m.relations.edges) || [];
             // Skip sequels (any PREQUEL) or already-selected related entries so every anime is a clean main title
             const isSequelOrRelated = relEdges.some(
@@ -1061,6 +1216,7 @@
             }
             if (overlaps || validChars.length === 0) continue;
 
+            const rule = matchFranchiseRule(m);
             const zhTitle = pickChineseTitle(m);
             const titleKey = (zhTitle || '').toLowerCase().replace(/\s+/g, '');
             if (seenTitleKeys.has(titleKey)) continue;
@@ -1069,7 +1225,6 @@
             seenTitleKeys.add(titleKey);
             validChars.forEach((c) => seenCharIds.add(c.id));
 
-            const rule = matchFranchiseRule(m);
             const cleanSyns = Array.isArray(m.synonyms)
               ? m.synonyms.filter((x) => typeof x === 'string' && x.length <= 60).slice(0, 8)
               : [];
@@ -1241,42 +1396,19 @@
         'the', 'and', 'for', 'you', 'are', 'not', 'with'
       ]);
 
-      function toPhoneticKey(normStr) {
-        if (!normStr) return '';
-        if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
-          try {
-            const py = window.pinyinPro.pinyin(normStr, { toneType: 'none', v: true });
-            return String(py || '').toLowerCase().replace(/[^a-z0-9\u3040-\u30ff]/g, '');
-          } catch (e) {}
-        }
-        return normStr;
-      }
-
       function isAnswerMatch(userInput, acceptedAnswers) {
         const norm = normalizeAnswer(userInput);
         if (!norm || norm.length < 2) return false;
 
-        // 1. Exact normalized match (also covers short exact titles like "86")
+        // 1. Exact normalized match (covers 繁體/簡體/日文/英文 & short exact titles like "86")
         if (acceptedAnswers.includes(norm)) return true;
 
         const hasCJK = /[\u4e00-\u9fff\u3040-\u30ff]/.test(norm);
         const minLen = hasCJK ? 2 : 3;
         if (norm.length < minLen || PARTIAL_STOPWORDS.has(norm)) return false;
 
-        // 2. Partial match: any part of the true title counts (e.g. "jojo" or "飆馬野郎")
-        if (acceptedAnswers.some((ans) => ans.includes(norm) || (ans.length >= minLen && norm.includes(ans)))) {
-          return true;
-        }
-
-        // 3. Homophone match (同音錯字也算對, e.g. 黑色五夜草 == 黑色五葉草, 彪馬野狼 == 飆馬野郎)
-        const userPy = toPhoneticKey(norm);
-        if (!userPy || userPy.length < 4) return false;
-
-        return acceptedAnswers.some((ans) => {
-          const ansPy = toPhoneticKey(ans);
-          if (!ansPy) return false;
-          return ansPy === userPy || ansPy.includes(userPy) || (ansPy.length >= 4 && userPy.includes(ansPy));
-        });
+        // 2. Partial keyword match only (exact spelling required, no homophone typos!)
+        return acceptedAnswers.some((ans) => ans.includes(norm) || (ans.length >= minLen && norm.includes(ans)));
       }
 
       function buildSeededQuestions(animePool, seed, count, lang) {
@@ -1337,8 +1469,37 @@
       // 5. APPLICATION STATE & REAL-TIME 1-5 PLAYER ROOM SYNC
       //    Supports PeerJS WebRTC (cross-device) + BroadcastChannel (multi-tab)
       // ============================================================
+      function getPersistentPlayerId() {
+        try {
+          let pid = localStorage.getItem('anime_quiz_my_pid');
+          if (!pid) {
+            pid = randomId('u');
+            localStorage.setItem('anime_quiz_my_pid', pid);
+          }
+          return pid;
+        } catch (e) {
+          return randomId('u');
+        }
+      }
+
+      const LAST_ROOM_KEY = 'anime_quiz_last_active_room';
+
+      function saveLastActiveRoom(roomId) {
+        state.lastActiveRoomId = roomId || '';
+        try {
+          if (roomId) localStorage.setItem(LAST_ROOM_KEY, roomId);
+          else localStorage.removeItem(LAST_ROOM_KEY);
+        } catch (e) {}
+      }
+
+      function loadLastActiveRoom() {
+        try { return localStorage.getItem(LAST_ROOM_KEY) || ''; } catch (e) { return ''; }
+      }
+
       const state = {
-        myId: randomId('u'),
+        myId: getPersistentPlayerId(),
+        hostViewingLobby: false,
+        lastActiveRoomId: loadLastActiveRoom(), 
         myName: '房主玩家',
         role: 'host', // 'host' | 'guest'
         roomId: generateRandomSeed(),
@@ -1346,6 +1507,7 @@
         lang: 'zh',
         revealMs: 2200,
         phase: 'lobby', // 'lobby' | 'loading' | 'question' | 'reveal' | 'finished'
+        wakeLock: null,
 
         players: [],
         animePool: null,
@@ -1494,6 +1656,9 @@
           totalCorrectTimeMs: 0,
           status: 'idle', // 'idle' | 'thinking' | 'wrong' | 'winner' | 'left'
           leftEarly: false,
+          streak: 0,
+          maxStreak: 0,
+          fastestSec: null,
           lastGained: 0
         };
       }
@@ -1574,6 +1739,7 @@
 
         state.role = 'guest';
         state.roomId = cleanRoom;
+        saveLastActiveRoom(cleanRoom);
         state.phase = 'lobby';
         state.players = [];
 
@@ -1621,8 +1787,22 @@
                 handleGuestIncomingMessage(msg);
               });
               conn.on('close', () => {
-                showToast('與房主連線中斷', 'warn');
-                setNetBadge('error', '連線已中斷');
+                showToast('連線暫時中斷，正在嘗試自動重連...', 'warn');
+                setNetBadge('connecting', '自動重連中...');
+                setTimeout(() => {
+                  if (state.role === 'guest' && state.peer && !state.peer.destroyed) {
+                    try {
+                      const rc = state.peer.connect(roomPeerId(cleanRoom), { reliable: true });
+                      state.hostConn = rc;
+                      rc.on('open', () => {
+                        setNetBadge('online', `已重連房間 ${cleanRoom}`);
+                        showToast('已自動重新連線回房間！', 'success');
+                        sendJoinPacket();
+                      });
+                      rc.on('data', (m) => handleGuestIncomingMessage(m));
+                    } catch (e) {}
+                  }
+                }, 1800);
               });
               conn.on('error', () => {
                 if (!joinedViaAny) {
@@ -1654,15 +1834,19 @@
           const pid = msg.playerId;
           if (!pid) return;
 
-          if (state.phase !== 'lobby') {
-            const rej = { type: 'JOIN_REJECTED', targetId: pid, reason: '該房間遊戲已經開始囉！' };
-            if (conn && conn.open) try { conn.send(rej); } catch (e) {}
-            if (state.bc) try { state.bc.postMessage({ ...rej, _from: state.myId }); } catch (e) {}
-            return;
-          }
-
           let existing = state.players.find((p) => p.id === pid);
-          if (!existing) {
+          let isMidGameJoin = false;
+          let isRejoinAfterLeave = false;
+
+          if (existing) {
+            existing.name = (msg.name || existing.name).slice(0, 14);
+            if (existing.leftEarly) {
+              // Player returned to an ongoing match: unfreeze their score!
+              existing.leftEarly = false;
+              existing.status = state.phase === 'question' ? 'thinking' : 'idle';
+              isRejoinAfterLeave = true;
+            }
+          } else {
             if (state.players.length >= MAX_PLAYERS) {
               const rej = { type: 'JOIN_REJECTED', targetId: pid, reason: `房間已滿（上限 ${MAX_PLAYERS} 人）` };
               if (conn && conn.open) try { conn.send(rej); } catch (e) {}
@@ -1670,15 +1854,50 @@
               return;
             }
             existing = createPlayerObj(pid, msg.name || `玩家 ${state.players.length + 1}`, state.players.length);
+            if (state.phase === 'question') existing.status = 'thinking';
             state.players.push(existing);
-            showToast(`${existing.name} 加入了房間！(${state.players.length}/${MAX_PLAYERS})`, 'success');
-          } else {
-            existing.name = (msg.name || existing.name).slice(0, 14);
+            isMidGameJoin = state.phase !== 'lobby';
           }
 
           if (conn) state.guestConns.set(pid, conn);
           broadcastRoomState();
-          syncLobbyUI();
+
+          if (state.phase === 'lobby') {
+            showToast(`${existing.name} 加入了房間！(${state.players.length}/${MAX_PLAYERS})`, 'success');
+            syncLobbyUI();
+          } else {
+            // Mid-game join or Rejoin! Sync current question & live ranking immediately
+            const joinMsg = isRejoinAfterLeave
+              ? `🔁 ${existing.name} 重新回到進行中的遊戲！（保留 ${existing.score} 分）`
+              : `🎉 ${existing.name} 中途加入戰局！(${state.players.length}/${MAX_PLAYERS})`;
+            showToast(joinMsg, 'success');
+            sendToAllGuests({ type: 'PLAYER_STATUS_SYNC', players: state.players, toastMsg: joinMsg });
+            if (!state.hostViewingLobby) renderLivePlayersStrip();
+
+            if (state.phase === 'question' && state.currentQ) {
+              const remMs = state.isPaused ? state.pausedRemainingMs : Math.max(500, state.qDeadlineLocal - performance.now());
+              const qPacket = {
+                type: 'QUESTION_START',
+                qIndex: state.currentIdx,
+                total: state.totalQuestions,
+                q: state.currentQ,
+                remainingMs: remMs,
+                players: state.players,
+                isPaused: state.isPaused
+              };
+              if (conn && conn.open) try { conn.send(qPacket); } catch (e) {}
+              if (state.bc) try { state.bc.postMessage({ ...qPacket, _from: state.myId, _targetId: pid }); } catch (e) {}
+            } else if (state.phase === 'finished') {
+              const fPacket = {
+                type: 'GAME_FINISHED',
+                players: state.players,
+                history: state.history,
+                totalQuestions: state.totalQuestions,
+                winByDefaultName: state.winByDefaultName
+              };
+              if (conn && conn.open) try { conn.send(fPacket); } catch (e) {}
+            }
+          }
         } else if (msg.type === 'UPDATE_NAME') {
           const p = state.players.find((x) => x.id === msg.playerId);
           if (p && msg.name) {
@@ -1725,7 +1944,7 @@
           syncLobbyUI();
         } else if (state.phase === 'question') {
           renderLivePlayersStrip();
-          checkIfAllAnsweredWrong();
+          checkIfAllAnswered();
         }
       }
 
@@ -1759,7 +1978,9 @@
             $('loadingPercent').textContent = '同步中';
           }
         } else if (msg.type === 'QUESTION_START') {
+          if (msg._targetId && msg._targetId !== state.myId) return;
           state.phase = 'question';
+          state.isPaused = !!msg.isPaused;
           state.currentIdx = msg.qIndex;
           state.totalQuestions = msg.total;
           state.currentQ = msg.q;
@@ -1768,8 +1989,9 @@
           state.myChosenIdx = -1;
           switchView('gameView');
           renderQuestionScreen(msg.q, msg.remainingMs || QUESTION_DURATION_MS);
-        } else if (msg.type === 'PLAYER_WRONG') {
+        } else if (msg.type === 'PLAYER_STATUS_SYNC' || msg.type === 'PLAYER_WRONG') {
           state.players = msg.players || state.players;
+          if (msg.toastMsg) showToast(msg.toastMsg, 'info');
           renderLivePlayersStrip();
         } else if (msg.type === 'QUESTION_REVEAL') {
           state.phase = 'reveal';
@@ -1972,6 +2194,7 @@
       function syncLobbyUI() {
         const isHost = state.role === 'host';
         $('roomCodeDisplay').textContent = state.roomId;
+        $('headerRoomCodeText').textContent = state.roomId;
         $('startCountLabel').textContent = `${state.count} 題`;
         $('guestBanner').classList.toggle('hidden', isHost);
 
@@ -2000,6 +2223,7 @@
           btn.classList.toggle('active', Number(btn.dataset.pace) === state.revealMs);
           btn.disabled = !isHost;
         });
+
 
         renderLobbySeats();
         renderLobbyLeaderboard();
@@ -2078,11 +2302,17 @@
         state.currentIdx = 0;
         state.history = [];
 
-        // Reset all players' scores and active status
+        if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+          navigator.wakeLock.request('screen').then((wl) => { state.wakeLock = wl; }).catch(() => {});
+        }
+
         state.players.forEach((p) => {
           p.score = 0;
           p.correctCount = 0;
           p.totalCorrectTimeMs = 0;
+          p.streak = 0;
+          p.maxStreak = 0;
+          p.fastestSec = null;
           p.status = 'thinking';
           p.leftEarly = false;
           p.lastGained = 0;
@@ -2122,8 +2352,13 @@
           players: state.players
         });
 
-        switchView('gameView');
-        renderQuestionScreen(state.currentQ, QUESTION_DURATION_MS);
+        if (!state.hostViewingLobby) {
+          switchView('gameView');
+          renderQuestionScreen(state.currentQ, QUESTION_DURATION_MS);
+        } else {
+          // Keep host timer running in background for remaining guests
+          resumeCountdownClock(QUESTION_DURATION_MS);
+        }
         preloadUpcomingImages(idx);
 
         // Schedule any simulated test bots
@@ -2133,8 +2368,8 @@
       function scheduleBotsForQuestion(qIdx, q) {
         state.players.forEach((p) => {
           if (!p.isBot || p.leftEarly || p.status !== 'thinking') return;
-          const thinkMs = 4000 + Math.random() * 24000; // 4s - 28s
-          const willBeCorrect = Math.random() < 0.55;
+          const thinkMs = 2200 + Math.random() * 14000; // 2.2s - 16.2s within 20s limit
+          const willBeCorrect = Math.random() < 0.58;
           const botText = willBeCorrect ? q.animeTitle : '（猜錯）';
 
           const timer = setTimeout(() => {
@@ -2146,8 +2381,9 @@
         });
       }
 
-      function calcBuzzerPoints() {
-        return 1; // 答對一題給 1 分，答錯不扣分
+      function calcTimePoints(elapsedSec) {
+        const secsPassed = Math.max(0, Math.floor(elapsedSec));
+        return Math.max(0, 100 - secsPassed * 5); // 滿分 100 分，每一秒減少 5 分
       }
 
       function hostProcessAnswer(playerId, qIndex, rawText, skipped = false) {
@@ -2161,53 +2397,61 @@
         if (!q) return;
 
         const elapsedMs = Math.max(100, performance.now() - state.qStartTime);
-        const elapsedSec = Math.min(40, elapsedMs / 1000);
+        const elapsedSec = Math.min(20, elapsedMs / 1000);
         const matched = !skipped && isAnswerMatch(rawText, q.acceptedAnswers || []);
 
         if (matched) {
-          // FIRST PLAYER TO ANSWER CORRECTLY TAKES +1 POINT!
-          const gained = calcBuzzerPoints();
+          // Everyone can answer! 100 pts max, -5 pts per second elapsed
+          const gained = calcTimePoints(elapsedSec);
           player.score += gained;
           player.correctCount += 1;
           player.totalCorrectTimeMs += elapsedSec * 1000;
+          player.streak = (player.streak || 0) + 1;
+          if (player.streak > (player.maxStreak || 0)) player.maxStreak = player.streak;
+          if (player.fastestSec === null || elapsedSec < player.fastestSec) player.fastestSec = +elapsedSec.toFixed(2);
           player.status = 'winner';
           player.lastGained = gained;
-
-          hostRevealQuestion({
-            outcome: 'winner',
-            winnerId: player.id,
-            winnerName: player.name,
-            gained,
-            elapsedSec: +elapsedSec.toFixed(2)
-          });
         } else {
-          // Wrong answer: lock only this player; if ALL players answered wrong, reveal immediately!
           player.status = 'wrong';
+          player.streak = 0;
           player.lastGained = 0;
+        }
 
-          const allDone = checkIfAllAnsweredWrong();
-          if (!allDone) {
-            renderLivePlayersStrip();
-            sendToAllGuests({
-              type: 'PLAYER_WRONG',
-              playerId: player.id,
-              players: state.players
-            });
-          }
+        // Check if ALL active players have finished answering (right, wrong, or skipped)
+        const allDone = checkIfAllAnswered();
+        if (!allDone) {
+          if (!state.hostViewingLobby) renderLivePlayersStrip();
+          sendToAllGuests({
+            type: 'PLAYER_STATUS_SYNC',
+            players: state.players
+          });
         }
       }
 
-      function checkIfAllAnsweredWrong() {
+      function checkIfAllAnswered() {
         if (state.role !== 'host' || state.phase !== 'question' || state.isPaused) return false;
-        const anyStillThinking = state.players.some((p) => !p.leftEarly && p.status === 'thinking');
-        if (!anyStillThinking) {
-          hostRevealQuestion({
-            outcome: 'all_wrong',
-            winnerId: null,
-            winnerName: null,
-            gained: 0,
-            elapsedSec: +Math.min(40, (performance.now() - state.qStartTime) / 1000).toFixed(2)
-          });
+        const active = getActivePlayers();
+        const anyStillThinking = active.some((p) => p.status === 'thinking');
+        if (!anyStillThinking && active.length > 0) {
+          const winners = active.filter((p) => p.status === 'winner').sort((a, b) => b.lastGained - a.lastGained);
+          const elapsedSec = +Math.min(20, (performance.now() - state.qStartTime) / 1000).toFixed(2);
+          if (winners.length > 0) {
+            hostRevealQuestion({
+              outcome: 'winner',
+              winnerId: winners[0].id,
+              winnerName: winners.map((w) => `${w.name}(+${w.lastGained})`).join('、'),
+              gained: winners[0].lastGained,
+              elapsedSec
+            });
+          } else {
+            hostRevealQuestion({
+              outcome: 'all_wrong',
+              winnerId: null,
+              winnerName: null,
+              gained: 0,
+              elapsedSec
+            });
+          }
           return true;
         }
         return false;
@@ -2327,9 +2571,9 @@
           showToast(`${p.name} 已提前結束這輪，分數定格在 ${p.score} 分`, 'warn');
         }
 
-        // If remaining active players all answered wrong, reveal immediately
+        // If remaining active players all finished answering, reveal immediately
         if (state.phase === 'question' && !state.isPaused) {
-          checkIfAllAnsweredWrong();
+          checkIfAllAnswered();
         }
       }
 
@@ -2528,7 +2772,8 @@
               <span class="text-[10px] font-mono text-slate-400">均速 ${avgSec}</span>
             </div>
           `;
-          card.querySelector('.truncate').textContent = p.id === state.myId ? `${p.name} (你)` : p.name;
+          const flame = (p.streak || 0) >= 2 ? ` 🔥${p.streak}` : '';
+          card.querySelector('.truncate').textContent = (p.id === state.myId ? `${p.name} (你)` : p.name) + flame;
           strip.appendChild(card);
         });
       }
@@ -2537,8 +2782,10 @@
         $('hudCurrent').textContent = String(state.currentIdx + 1);
         $('hudTotal').textContent = String(state.totalQuestions);
         $('hudSeed').textContent = state.roomId;
-        $('myStatusHint').textContent = '答對 +1 分、答錯不扣分，最先答對者獨拿！';
+        $('headerRoomCodeText').textContent = state.roomId;
+        $('myStatusHint').textContent = '每人都能答！滿分 100 分，每秒 -5 分，放棄 0 分';
         $('feedbackBanner').classList.add('hidden');
+        $('skipRevealBtn').classList.add('hidden');
 
         renderLivePlayersStrip();
         renderPauseAndVoteUI();
@@ -2575,7 +2822,7 @@
         inputEl.classList.add('border-slate-700');
         submitBtn.disabled = false;
         skipBtn.disabled = false;
-        guessFb.classList.add('hidden');
+        guessFb.className = 'hidden rounded-xl border border-rose-500/40 bg-rose-950/35 px-3.5 py-2 text-xs font-bold text-rose-200';
         guessFb.textContent = '';
 
         setTimeout(() => {
@@ -2599,6 +2846,8 @@
 
           const cdEl = $('hudCountdown');
           cdEl.textContent = `${remSec.toFixed(1)}s`;
+          const elapsedSec = Math.max(0, (QUESTION_DURATION_MS - remMs) / 1000);
+          $('hudPotentialPts').textContent = `${calcTimePoints(elapsedSec)} 分`;
 
           const pct = Math.max(0, Math.min(100, (remMs / QUESTION_DURATION_MS) * 100));
           const bar = $('countdownBar');
@@ -2612,7 +2861,7 @@
               state.lastTickSec = ceilSec;
               SoundFX.playTick();
             }
-          } else if (remSec <= 15) {
+          } else if (remSec <= 10) {
             cdEl.className = 'text-lg sm:text-xl font-black font-mono text-amber-300';
             bar.className = 'h-full rounded-full bg-gradient-to-r from-amber-400 to-pink-500 transition-[width] duration-75';
           } else {
@@ -2624,13 +2873,24 @@
           if (remMs <= 0) {
             stopCountdownTimer();
             if (state.role === 'host' && state.phase === 'question') {
-              hostRevealQuestion({
-                outcome: 'timeout',
-                winnerId: null,
-                winnerName: null,
-                gained: 0,
-                elapsedSec: 40
-              });
+              const winners = getActivePlayers().filter((p) => p.status === 'winner').sort((a, b) => b.lastGained - a.lastGained);
+              if (winners.length > 0) {
+                hostRevealQuestion({
+                  outcome: 'winner',
+                  winnerId: winners[0].id,
+                  winnerName: winners.map((w) => `${w.name}(+${w.lastGained})`).join('、'),
+                  gained: winners[0].lastGained,
+                  elapsedSec: 20
+                });
+              } else {
+                hostRevealQuestion({
+                  outcome: 'timeout',
+                  winnerId: null,
+                  winnerName: null,
+                  gained: 0,
+                  elapsedSec: 20
+                });
+              }
             }
           }
         };
@@ -2670,8 +2930,15 @@
             : `❌ 你填寫的「${rawText}」不正確！等待其他玩家作答或揭曉正解...`;
           $('myStatusHint').textContent = '已鎖定作答，等待本題結算...';
         } else {
+          const estElapsed = Math.max(0, (QUESTION_DURATION_MS - Math.max(0, state.qDeadlineLocal - performance.now())) / 1000);
+          const estPts = calcTimePoints(estElapsed);
           inputEl.classList.remove('border-slate-700');
           inputEl.classList.add('border-emerald-400');
+          SoundFX.playCorrect();
+          guessFb.classList.remove('hidden', 'border-rose-500/40', 'bg-rose-950/35', 'text-rose-200');
+          guessFb.classList.add('border-emerald-400/50', 'bg-emerald-950/45', 'text-emerald-200');
+          guessFb.textContent = `✅ 答對！獲得 +${estPts} 分，等待其他玩家作答或本題結算...`;
+          $('myStatusHint').textContent = '已答對！等待本題結算...';
         }
 
         if (state.role === 'host') {
@@ -2710,10 +2977,9 @@
 
         if (payload.outcome === 'winner') {
           fb.classList.add('bg-emerald-950/92', 'border-emerald-400/70', 'text-emerald-100');
-          const who = payload.winnerId === state.myId ? `你（${payload.winnerName}）` : payload.winnerName;
-          main.textContent = `👑 ${who} 搶答獨拿 +${payload.gained.toLocaleString()} 分！（${payload.elapsedSec}s）`;
+          main.textContent = `🎉 本題得分：${payload.winnerName}`;
           sub.textContent = `正解：${payload.correctTitle} ｜ 角色：${charLabel}`;
-          SoundFX.playCorrect();
+          if (!state.myAnsweredThisQ) SoundFX.playCorrect();
         } else if (payload.outcome === 'all_wrong') {
           fb.classList.add('bg-rose-950/92', 'border-rose-400/70', 'text-rose-100');
           main.textContent = `😅 全員答錯！直接公布正解：${payload.correctTitle}`;
@@ -2721,11 +2987,12 @@
           if (!state.myAnsweredThisQ) SoundFX.playWrong();
         } else {
           fb.classList.add('bg-amber-950/92', 'border-amber-400/70', 'text-amber-100');
-          main.textContent = `⏰ 40 秒時間到！無人答對 ｜ 正解：${payload.correctTitle}`;
+          main.textContent = `⏰ 20 秒時間到！無人答對 ｜ 正解：${payload.correctTitle}`;
           sub.textContent = `角色：${charLabel} ｜ 即將進入下一題...`;
           SoundFX.playWrong();
         }
 
+        $('skipRevealBtn').classList.toggle('hidden', state.role !== 'host');
         $('myStatusHint').textContent = '正在同步進入下一題...';
       }
 
@@ -2815,6 +3082,26 @@
           rowsEl.appendChild(row);
         });
 
+        const mvpRow = $('mvpBadgesRow');
+        mvpRow.innerHTML = '';
+        const fastestCandidates = ranked.filter((p) => typeof p.fastestSec === 'number');
+        const fastestPlayer = fastestCandidates.sort((a, b) => a.fastestSec - b.fastestSec)[0];
+        const streakPlayer = ranked.slice().sort((a, b) => (b.maxStreak || 0) - (a.maxStreak || 0))[0];
+
+        if (fastestPlayer) {
+          const b1 = document.createElement('span');
+          b1.className = 'inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3.5 py-1 text-xs font-bold text-cyan-200';
+          b1.textContent = `⚡ 最速搶答王：${fastestPlayer.name}（單題 ${fastestPlayer.fastestSec}s）`;
+          mvpRow.appendChild(b1);
+        }
+        if (streakPlayer && (streakPlayer.maxStreak || 0) >= 2) {
+          const b2 = document.createElement('span');
+          b2.className = 'inline-flex items-center gap-1.5 rounded-full border border-pink-400/40 bg-pink-500/15 px-3.5 py-1 text-xs font-bold text-pink-200';
+          b2.textContent = `🔥 最長連搶王：${streakPlayer.name}（連搶 ${streakPlayer.maxStreak} 題）`;
+          mvpRow.appendChild(b2);
+        }
+        mvpRow.classList.toggle('hidden', mvpRow.children.length === 0);
+
         $('replaySameRoomBtn').classList.toggle('hidden', state.role !== 'host');
 
         if (state.role === 'host' && state.history.length > 0) {
@@ -2876,7 +3163,7 @@
             ? `👑 ${item.winnerName} 獨拿 +${item.gained.toLocaleString()} (${item.elapsedSec}s)`
             : item.outcome === 'all_wrong'
               ? `😅 全員答錯 (${item.elapsedSec}s)`
-              : '⏰ 40 秒超時無人答對';
+              : '⏰ 20 秒超時無人答對';
 
           info.appendChild(r1);
           info.appendChild(r2);
@@ -2923,7 +3210,7 @@
         });
 
         $('brandHomeBtn').addEventListener('click', () => {
-          if (state.phase === 'question' || state.phase === 'reveal') {
+          if ((state.phase === 'question' || state.phase === 'reveal') && !state.hostViewingLobby) {
             $('quitModal').classList.remove('hidden');
           } else {
             syncLobbyUI();
@@ -3013,6 +3300,12 @@
           syncLobbyUI();
         });
 
+        $('skipRevealBtn').addEventListener('click', () => {
+          if (state.role !== 'host' || state.phase !== 'reveal') return;
+          clearAllGameTimers();
+          hostStartQuestion(state.currentIdx + 1);
+        });
+
         $('clearLbBtn').addEventListener('click', () => {
           try {
             const all = getLeaderboards();
@@ -3023,8 +3316,21 @@
           showToast('已清除本房歷史紀錄', 'info');
         });
 
-        // Start & Loading
-        $('startGameBtn').addEventListener('click', hostStartGame);
+        // Start & Loading (Show Host confirmation modal before starting!)
+        $('startGameBtn').addEventListener('click', () => {
+          if (state.role !== 'host') return;
+          const pCount = state.players.length;
+          const names = state.players.map((p) => p.name).join('、');
+          $('startConfirmDesc').textContent = `目前組隊共 ${pCount} / ${MAX_PLAYERS} 人（${names}），本局設定 ${state.count} 題、每題 20 秒。按「是」會直接開始抓題並進入遊戲，按「否」繼續留在組隊畫面。`;
+          $('startConfirmModal').classList.remove('hidden');
+        });
+        $('cancelStartBtn').addEventListener('click', () => {
+          $('startConfirmModal').classList.add('hidden');
+        });
+        $('confirmStartBtn').addEventListener('click', () => {
+          $('startConfirmModal').classList.add('hidden');
+          hostStartGame();
+        });
         $('retryLoadBtn').addEventListener('click', () => {
           state.animePool = null;
           hostStartGame();
@@ -3045,17 +3351,74 @@
         });
         $('confirmQuitBtn').addEventListener('click', () => {
           $('quitModal').classList.add('hidden');
+          saveLastActiveRoom(state.roomId);
+
           if (state.role === 'host') {
             hostHandleEarlyLeave(state.myId);
+            const stillRunning = (state.phase === 'question' || state.phase === 'reveal') && getActivePlayers().length >= 2;
+            if (stillRunning) {
+              // Keep host networking alive in background so other players continue & host can rejoin!
+              state.hostViewingLobby = true;
+              $('rejoinBanner').classList.remove('hidden');
+              $('rejoinBannerTitle').textContent = `房間 ${state.roomId} 的對戰仍在進行中！`;
+              syncLobbyUI();
+              switchView('lobbyView');
+              showToast('已回到主畫面，分數已定格（可隨時點上方按鈕重返該局）', 'info');
+              return;
+            }
+            setTimeout(() => {
+              state.hostViewingLobby = false;
+              initHostRoom(generateRandomSeed());
+              showToast('已提前結束這輪並回到主畫面', 'info');
+            }, 180);
           } else {
             sendToHost({ type: 'EARLY_LEAVE', playerId: state.myId });
             stopCountdownTimer();
+            const savedRoom = state.roomId;
+            setTimeout(() => {
+              initHostRoom(generateRandomSeed());
+              saveLastActiveRoom(savedRoom);
+              $('rejoinBanner').classList.remove('hidden');
+              $('rejoinBannerTitle').textContent = `剛才離開的房間 ${savedRoom} 若仍在進行中，可隨時重返！`;
+              showToast('已提前結束這輪並回到主畫面（你在該局的分數已定格）', 'info');
+            }, 180);
           }
-          // Allow network packet to flush to friends before resetting to Lobby
-          setTimeout(() => {
-            initHostRoom(generateRandomSeed());
-            showToast('已提前結束這輪並回到主畫面（你在該局的分數已定格）', 'info');
-          }, 180);
+        });
+
+        $('rejoinGameBtn').addEventListener('click', () => {
+          $('rejoinBanner').classList.add('hidden');
+          if (state.role === 'host' && state.hostViewingLobby && (state.phase === 'question' || state.phase === 'reveal')) {
+            state.hostViewingLobby = false;
+            const me = state.players.find((p) => p.id === state.myId);
+            if (me) {
+              me.leftEarly = false;
+              me.status = state.phase === 'question' ? 'thinking' : 'idle';
+            }
+            sendToAllGuests({ type: 'PLAYER_STATUS_SYNC', players: state.players, toastMsg: `🔁 ${state.myName} 重新回到遊戲！` });
+            switchView('gameView');
+            if (state.currentQ) {
+              const remMs = state.isPaused ? state.pausedRemainingMs : Math.max(500, state.qDeadlineLocal - performance.now());
+              renderQuestionScreen(state.currentQ, remMs);
+            }
+            showToast('歡迎回到進行中的遊戲！', 'success');
+          } else if (state.lastActiveRoomId) {
+            joinGuestRoom(state.lastActiveRoomId);
+          }
+        });
+
+        $('dismissRejoinBtn').addEventListener('click', () => {
+          $('rejoinBanner').classList.add('hidden');
+          saveLastActiveRoom('');
+        });
+
+        $('headerRoomCodeBtn').addEventListener('click', async () => {
+          const ok = await copyText(state.roomId);
+          showToast(ok ? `已複製房號 ${state.roomId}，好友輸入即可中途加入或重連` : '複製失敗', ok ? 'success' : 'error');
+        });
+
+        $('hudRoomCopyBtn').addEventListener('click', async () => {
+          const ok = await copyText(state.roomId);
+          showToast(ok ? `已複製房號 ${state.roomId}，好友輸入即可中途加入或重連` : '複製失敗', ok ? 'success' : 'error');
         });
 
         // Multiplayer Pause / Resume Unanimous Vote buttons
@@ -3081,7 +3444,7 @@
           const ranked = getSortedRankings();
           const lines = [
             `⚡ 動漫角色 1～5 人即時搶答｜房號 ${state.roomId}`,
-            `📊 共進行 ${state.history.length} 題（200部日本動漫 · 40秒填空搶答 · 答對+1分）`,
+            `📊 共進行 ${state.history.length} 題（日本動漫題庫 · 20秒限時 · 滿分100每秒-5）`,
             ...ranked.map((p, i) => {
               const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
               const avg = p.correctCount > 0 ? `${(p.totalCorrectTimeMs / 1000 / p.correctCount).toFixed(2)}s` : '--';
@@ -3151,10 +3514,91 @@
         } else {
           state.myName = '房主玩家';
           $('playerNameInput').value = '';
+          const prevRoom = loadLastActiveRoom();
           initHostRoom(generateRandomSeed());
+          if (prevRoom && prevRoom !== state.roomId) {
+            state.lastActiveRoomId = prevRoom;
+            $('rejoinBanner').classList.remove('hidden');
+            $('rejoinBannerTitle').textContent = `偵測到上局房間 ${prevRoom}，可一鍵自動重連！`;
+          }
         }
       }
 
+      // ============================================================
+      // 12. BACKGROUND APP-SWITCH PROTECTION (e.g. switching to IG/LINE)
+      //     Keeps the exact same Room Code & auto-rebinds PeerJS on return
+      // ============================================================
+      function ensureHostPeerAlive() {
+        if (state.role !== 'host' || typeof window.Peer !== 'function') return;
+        if (state.peer && !state.peer.destroyed) {
+          if (state.peer.disconnected) {
+            setNetBadge('connecting', '切回畫面，恢復房間連線中...');
+            try {
+              state.peer.reconnect();
+            } catch (e) {}
+          }
+          return;
+        }
+        // Peer was destroyed while in background -> rebind with the EXACT SAME roomId without resetting players/game!
+        setNetBadge('connecting', `重新掛載原房號 ${state.roomId}...`);
+        try {
+          const peer = new window.Peer(roomPeerId(state.roomId));
+          state.peer = peer;
+          peer.on('open', () => {
+            state.peerReady = true;
+            setNetBadge('online', `線上同步已就緒 (${state.roomId})`);
+            broadcastRoomState();
+          });
+          peer.on('connection', (conn) => {
+            conn.on('data', (msg) => handleHostIncomingMessage(msg, conn));
+            conn.on('close', () => {
+              for (const [pid, c] of state.guestConns.entries()) {
+                if (c === conn) {
+                  state.guestConns.delete(pid);
+                  removePlayerById(pid);
+                  break;
+                }
+              }
+            });
+          });
+          peer.on('error', () => {
+            setNetBadge('local', '本機 / 同瀏覽器同步就緒');
+          });
+        } catch (e) {}
+      }
+
+      function handleReturnToForeground() {
+        if (document.visibilityState !== 'visible') return;
+        if (state.role === 'host') {
+          ensureHostPeerAlive();
+          if (state.phase === 'lobby') broadcastRoomState();
+        } else if (state.role === 'guest' && state.roomId) {
+          if (!state.hostConn || !state.hostConn.open) {
+            setNetBadge('connecting', `切回畫面，自動重連 ${state.roomId}...`);
+            try {
+              if (state.peer && !state.peer.destroyed) {
+                if (state.peer.disconnected) state.peer.reconnect();
+                const rc = state.peer.connect(roomPeerId(state.roomId), { reliable: true });
+                state.hostConn = rc;
+                rc.on('open', () => {
+                  setNetBadge('online', `已重連房間 ${state.roomId}`);
+                  sendToHost({ type: 'JOIN_REQ', playerId: state.myId, name: state.myName || '挑戰者' });
+                });
+                rc.on('data', (m) => handleGuestIncomingMessage(m));
+              } else {
+                joinGuestRoom(state.roomId);
+              }
+            } catch (e) {}
+          }
+        }
+        // Re-acquire screen wake lock if actively playing
+        if ((state.phase === 'question' || state.phase === 'reveal') && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+          navigator.wakeLock.request('screen').then((wl) => { state.wakeLock = wl; }).catch(() => {});
+        }
+      }
+
+      document.addEventListener('visibilitychange', handleReturnToForeground);
+      window.addEventListener('online', handleReturnToForeground);
       window.addEventListener('DOMContentLoaded', init);
     })();
   </script>
