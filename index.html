@@ -87,6 +87,15 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
+    @keyframes floatUpEmoji {
+      0% { opacity: 0; transform: translateY(12px) scale(0.75); }
+      15% { opacity: 1; transform: translateY(-18px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-210px) scale(0.95); }
+    }
+    .emoji-float {
+      animation: floatUpEmoji 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     .animate-pop {
       animation: popIn 0.22s ease-out forwards;
     }
@@ -150,6 +159,9 @@
       </div>
     </div>
   </header>
+
+  <!-- Floating Emoji Reactions Layer (pointer-events-none so it never blocks typing/clicks) -->
+  <div id="emojiLayer" class="pointer-events-none fixed inset-0 z-40 overflow-hidden"></div>
 
   <!-- Toast Notification -->
   <div id="toastContainer" class="pointer-events-none fixed top-16 left-1/2 z-50 -translate-x-1/2 flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
@@ -328,9 +340,9 @@
             <span class="text-[11px] text-slate-400">按 Enter 送出答案</span>
           </div>
           <div class="grid grid-cols-3 gap-2" id="paceGroup">
-            <button type="button" data-pace="1200" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">極速 1.2s</button>
-            <button type="button" data-pace="2200" class="seg-btn active rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">標準 2.2s</button>
-            <button type="button" data-pace="3200" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">輕鬆 3.2s</button>
+            <button type="button" data-pace="3300" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">快速 3.3s</button>
+            <button type="button" data-pace="4800" class="seg-btn active rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">標準 4.8s</button>
+            <button type="button" data-pace="0" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">手動下一題</button>
           </div>
           <p class="text-[11px] text-slate-400">全員作答完或 20 秒時間到，揭曉正解後自動同步進入下一題。</p>
         </div>
@@ -480,9 +492,17 @@
           <!-- Reveal Banner (placed cleanly in normal flow so it NEVER covers the image or typing box) -->
           <div id="feedbackBanner" class="hidden rounded-2xl px-4 py-2.5 border text-sm font-bold animate-pop">
             <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <div id="feedbackMain" class="text-sm sm:text-base font-extrabold"></div>
                 <div id="feedbackSub" class="mt-0.5 text-xs opacity-90"></div>
+                <div id="feedbackGuessesRow" class="hidden mt-2 flex flex-wrap gap-1.5"></div>
+                <div id="reactionBar" class="mt-2.5 flex items-center gap-1.5">
+                  <span class="text-[11px] opacity-75 mr-1">表情互動：</span>
+                  <button type="button" data-emoji="😂" class="reaction-btn rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 px-2.5 py-1 text-sm transition-all">😂</button>
+                  <button type="button" data-emoji="🔥" class="reaction-btn rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 px-2.5 py-1 text-sm transition-all">🔥</button>
+                  <button type="button" data-emoji="💀" class="reaction-btn rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 px-2.5 py-1 text-sm transition-all">💀</button>
+                  <button type="button" data-emoji="👏" class="reaction-btn rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 px-2.5 py-1 text-sm transition-all">👏</button>
+                </div>
               </div>
               <button id="skipRevealBtn" type="button" class="hidden shrink-0 rounded-xl bg-white/20 hover:bg-white/30 px-3 py-1.5 text-xs font-extrabold text-white transition-colors">
                 下一題 ⏭
@@ -1114,17 +1134,19 @@
         return ZH_FRANCHISE_RULES.find((r) => r.keys.some((k) => hay.includes(k.toLowerCase()))) || null;
       }
 
+      function hasPureChineseTitle(title) {
+        return typeof title === 'string' && /[\u4e00-\u9fff]/.test(title) && !/[\u3040-\u30ff\uac00-\ud7af]/.test(title);
+      }
+
       function pickChineseTitle(media) {
         const rule = matchFranchiseRule(media);
         if (rule) return rule.zh;
         if (ZH_TITLE_BY_ID[media.id]) return ZH_TITLE_BY_ID[media.id];
         if (Array.isArray(media.synonyms)) {
-          const zhSyn = media.synonyms.find(
-            (s) => typeof s === 'string' && /[\u4e00-\u9fff]/.test(s) && !/[\u3040-\u30ff\uac00-\ud7af]/.test(s)
-          );
+          const zhSyn = media.synonyms.find((s) => hasPureChineseTitle(s));
           if (zhSyn) return zhSyn;
         }
-        return media.title.native || media.title.english || media.title.romaji;
+        return '';
       }
 
       function getDisplayTitle(anime, lang) {
@@ -1218,7 +1240,9 @@
 
             const rule = matchFranchiseRule(m);
             const zhTitle = pickChineseTitle(m);
-            const titleKey = (zhTitle || '').toLowerCase().replace(/\s+/g, '');
+            // Strictly require a Chinese title so revealed 正解 is ALWAYS in Chinese (never Japanese kana)
+            if (!zhTitle) continue;
+            const titleKey = zhTitle.toLowerCase().replace(/\s+/g, '');
             if (seenTitleKeys.has(titleKey)) continue;
 
             selectedIds.add(m.id);
@@ -1505,7 +1529,7 @@
         roomId: generateRandomSeed(),
         count: 300,
         lang: 'zh',
-        revealMs: 2200,
+        revealMs: 4800,
         phase: 'lobby', // 'lobby' | 'loading' | 'question' | 'reveal' | 'finished'
         wakeLock: null,
 
@@ -1542,6 +1566,25 @@
       };
 
       const $ = (id) => document.getElementById(id);
+
+      function spawnFloatingEmoji(emoji, senderName) {
+        const layer = $('emojiLayer');
+        if (!layer) return;
+        const el = document.createElement('div');
+        const leftPct = 15 + Math.random() * 70;
+        el.className = 'emoji-float absolute bottom-24 flex items-center gap-1 rounded-full bg-slate-900/80 border border-white/15 px-2.5 py-1 shadow-lg backdrop-blur-sm';
+        el.style.left = `${leftPct}%`;
+        const eSpan = document.createElement('span');
+        eSpan.className = 'text-2xl leading-none';
+        eSpan.textContent = emoji;
+        const nSpan = document.createElement('span');
+        nSpan.className = 'text-[11px] font-bold text-slate-200 max-w-[80px] truncate';
+        nSpan.textContent = senderName || '';
+        el.appendChild(eSpan);
+        el.appendChild(nSpan);
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
 
       function showToast(msg, tone = 'info') {
         const container = $('toastContainer');
@@ -1659,7 +1702,11 @@
           streak: 0,
           maxStreak: 0,
           fastestSec: null,
-          lastGained: 0
+          lastGained: 0,
+          lastGuess: '',
+          lastSkipped: false,
+          wrongCount: 0,
+          skipCount: 0
         };
       }
 
@@ -1913,6 +1960,9 @@
           hostStartVote(msg.voteType, msg.playerId);
         } else if (msg.type === 'VOTE_CAST') {
           hostCastVote(msg.playerId, !!msg.approve);
+        } else if (msg.type === 'REACTION') {
+          spawnFloatingEmoji(msg.emoji, msg.senderName);
+          sendToAllGuests({ type: 'REACTION', emoji: msg.emoji, senderName: msg.senderName, _originId: msg.senderId });
         }
       }
 
@@ -1963,16 +2013,18 @@
           state.roomId = msg.roomId || state.roomId;
           state.count = msg.count || 300;
           state.lang = msg.lang || 'zh';
-          state.revealMs = msg.revealMs || 2200;
+          state.revealMs = typeof msg.revealMs === 'number' ? msg.revealMs : 4800;
           state.players = msg.players || [];
           state.phase = msg.phase || 'lobby';
           setNetBadge(state.peerReady ? 'online' : 'local', `已連線房間 ${state.roomId} (${state.players.length}/${MAX_PLAYERS})`);
           if (state.phase === 'lobby') {
             syncLobbyUI();
             switchView('lobbyView');
+          } else if (state.phase === 'reveal') {
+            showToast('已加入對戰房間！本題揭曉中，馬上同步進入下一題...', 'success');
           } else if (state.phase === 'loading') {
             switchView('loadingView');
-            $('loadingTitle').textContent = '房主正在準備 200 部動漫題庫...';
+            $('loadingTitle').textContent = '房主正在準備日本動漫新題庫...';
             $('loadingStepText').textContent = '準備完成後全員將同步進入第 1 題！';
             $('loadingBar').style.width = '55%';
             $('loadingPercent').textContent = '同步中';
@@ -1998,6 +2050,10 @@
           state.players = msg.players || state.players;
           stopCountdownTimer();
           applyRevealUI(msg);
+        } else if (msg.type === 'REACTION') {
+          if (msg._originId !== state.myId) {
+            spawnFloatingEmoji(msg.emoji, msg.senderName);
+          }
         } else if (msg.type === 'PLAYER_LEFT') {
           state.players = msg.players || state.players;
           renderLivePlayersStrip();
@@ -2275,7 +2331,7 @@
         broadcastRoomState();
         switchView('loadingView');
         $('loadingErrorBox').classList.add('hidden');
-        $('loadingTitle').textContent = '正在重新抓取 200 部日本動漫新題目...';
+        $('loadingTitle').textContent = '正在重新抓取海量日本動漫新題目...';
         $('loadingBar').style.width = '10%';
         $('loadingPercent').textContent = '10%';
         $('loadingStepText').textContent = '正在連線至 AniList 取得最新日本動漫題庫...';
@@ -2316,6 +2372,8 @@
           p.status = 'thinking';
           p.leftEarly = false;
           p.lastGained = 0;
+          p.wrongCount = 0;
+          p.skipCount = 0;
         });
 
         hostStartQuestion(0);
@@ -2340,6 +2398,8 @@
         state.players.forEach((p) => {
           p.status = p.leftEarly ? 'left' : 'thinking';
           p.lastGained = 0;
+          p.lastGuess = '';
+          p.lastSkipped = false;
         });
 
         // Broadcast exact question & 20s countdown to all guests
@@ -2370,11 +2430,19 @@
           if (!p.isBot || p.leftEarly || p.status !== 'thinking') return;
           const thinkMs = 2200 + Math.random() * 14000; // 2.2s - 16.2s within 20s limit
           const willBeCorrect = Math.random() < 0.58;
-          const botText = willBeCorrect ? q.animeTitle : '（猜錯）';
+          let botWrongTitle = '不知道啦';
+          if (!willBeCorrect && Array.isArray(state.animePool) && state.animePool.length > 1) {
+            const randAnime = state.animePool[Math.floor(Math.random() * state.animePool.length)];
+            if (randAnime && randAnime.id !== q.animeId) {
+              botWrongTitle = getDisplayTitle(randAnime, state.lang);
+            }
+          }
+          const botText = willBeCorrect ? q.animeTitle : botWrongTitle;
 
           const timer = setTimeout(() => {
             if (state.phase === 'question' && !state.isPaused && state.currentIdx === qIdx && !p.leftEarly) {
-              hostProcessAnswer(p.id, qIdx, botText, !willBeCorrect);
+              const botSkipped = !willBeCorrect && Math.random() < 0.15;
+              hostProcessAnswer(p.id, qIdx, botSkipped ? '' : botText, botSkipped);
             }
           }, thinkMs);
           state.botTimers.push(timer);
@@ -2399,6 +2467,8 @@
         const elapsedMs = Math.max(100, performance.now() - state.qStartTime);
         const elapsedSec = Math.min(20, elapsedMs / 1000);
         const matched = !skipped && isAnswerMatch(rawText, q.acceptedAnswers || []);
+        player.lastSkipped = !!skipped;
+        player.lastGuess = skipped ? '' : String(rawText || '').trim().slice(0, 24);
 
         if (matched) {
           // Everyone can answer! 100 pts max, -5 pts per second elapsed
@@ -2415,6 +2485,8 @@
           player.status = 'wrong';
           player.streak = 0;
           player.lastGained = 0;
+          if (skipped) player.skipCount = (player.skipCount || 0) + 1;
+          else player.wrongCount = (player.wrongCount || 0) + 1;
         }
 
         // Check if ALL active players have finished answering (right, wrong, or skipped)
@@ -2491,9 +2563,12 @@
         sendToAllGuests(payload);
         applyRevealUI(payload);
 
-        state.revealTimer = setTimeout(() => {
-          hostStartQuestion(state.currentIdx + 1);
-        }, state.revealMs);
+        const effectiveRevealMs = state.revealMs > 0 ? state.revealMs : (state.hostViewingLobby ? 4800 : 0);
+        if (effectiveRevealMs > 0) {
+          state.revealTimer = setTimeout(() => {
+            hostStartQuestion(state.currentIdx + 1);
+          }, effectiveRevealMs);
+        }
       }
 
       function hostFinishGame(winByDefaultName = null) {
@@ -2817,21 +2892,27 @@
         const guessFb = $('myGuessFeedback');
 
         inputEl.value = '';
-        inputEl.disabled = false;
-        inputEl.classList.remove('border-emerald-400', 'border-rose-500');
-        inputEl.classList.add('border-slate-700');
-        submitBtn.disabled = false;
-        skipBtn.disabled = false;
+        inputEl.disabled = !!state.isPaused;
+        inputEl.classList.remove('border-emerald-400', 'border-rose-500', 'border-slate-700');
+        inputEl.classList.add('border-slate-600');
+        submitBtn.disabled = !!state.isPaused;
+        skipBtn.disabled = !!state.isPaused;
         guessFb.className = 'hidden rounded-xl border border-rose-500/40 bg-rose-950/35 px-3.5 py-2 text-xs font-bold text-rose-200';
         guessFb.textContent = '';
 
         setTimeout(() => {
-          if (state.phase === 'question' && !state.myAnsweredThisQ) {
+          if (state.phase === 'question' && !state.isPaused && !state.myAnsweredThisQ) {
             inputEl.focus();
           }
         }, 40);
 
-        resumeCountdownClock(durationMs);
+        if (state.isPaused) {
+          state.pausedRemainingMs = durationMs;
+          $('hudCountdown').textContent = `${(durationMs / 1000).toFixed(1)}s`;
+          renderPauseAndVoteUI();
+        } else {
+          resumeCountdownClock(durationMs);
+        }
       }
 
       function resumeCountdownClock(durationMs) {
@@ -2921,7 +3002,7 @@
         const guessFb = $('myGuessFeedback');
 
         if (!locallyMatched) {
-          inputEl.classList.remove('border-slate-700');
+          inputEl.classList.remove('border-slate-600', 'border-slate-700');
           inputEl.classList.add('border-rose-500');
           SoundFX.playWrong();
           guessFb.classList.remove('hidden');
@@ -2932,7 +3013,7 @@
         } else {
           const estElapsed = Math.max(0, (QUESTION_DURATION_MS - Math.max(0, state.qDeadlineLocal - performance.now())) / 1000);
           const estPts = calcTimePoints(estElapsed);
-          inputEl.classList.remove('border-slate-700');
+          inputEl.classList.remove('border-slate-600', 'border-slate-700');
           inputEl.classList.add('border-emerald-400');
           SoundFX.playCorrect();
           guessFb.classList.remove('hidden', 'border-rose-500/40', 'bg-rose-950/35', 'text-rose-200');
@@ -2973,7 +3054,7 @@
           'bg-rose-950/92', 'border-rose-400/70', 'text-rose-100'
         );
 
-        const charLabel = payload.charNativeName ? `${payload.charName}（${payload.charNativeName}）` : payload.charName;
+        const charLabel = payload.charName || '';
 
         if (payload.outcome === 'winner') {
           fb.classList.add('bg-emerald-950/92', 'border-emerald-400/70', 'text-emerald-100');
@@ -2992,8 +3073,39 @@
           SoundFX.playWrong();
         }
 
+        const guessesRow = $('feedbackGuessesRow');
+        guessesRow.innerHTML = '';
+        const activePlayers = (payload.players || state.players || []).filter((p) => !p.leftEarly);
+        if (activePlayers.length > 0) {
+          activePlayers.forEach((p) => {
+            const pill = document.createElement('span');
+            let cls = 'border-slate-600/60 bg-slate-900/70 text-slate-200';
+            let text = '';
+            if (p.status === 'winner') {
+              cls = 'border-emerald-400/50 bg-emerald-900/60 text-emerald-100';
+              text = `${p.name}：✅ ${p.lastGuess || payload.correctTitle} (+${p.lastGained})`;
+            } else if (p.lastSkipped) {
+              cls = 'border-slate-500/50 bg-slate-900/75 text-slate-300';
+              text = `${p.name}：🏳️ 放棄`;
+            } else if (p.status === 'wrong' && p.lastGuess) {
+              cls = 'border-rose-400/50 bg-rose-900/55 text-rose-100';
+              text = `${p.name}：❌ ${p.lastGuess}`;
+            } else {
+              cls = 'border-amber-400/40 bg-amber-950/55 text-amber-200';
+              text = `${p.name}：⏰ 未作答`;
+            }
+            pill.className = `inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-bold ${cls}`;
+            pill.textContent = text;
+            guessesRow.appendChild(pill);
+          });
+          guessesRow.classList.remove('hidden');
+        } else {
+          guessesRow.classList.add('hidden');
+        }
+
         $('skipRevealBtn').classList.toggle('hidden', state.role !== 'host');
-        $('myStatusHint').textContent = '正在同步進入下一題...';
+        const waitSec = payload.revealMs > 0 ? `${(payload.revealMs / 1000).toFixed(1)} 秒後自動下一題（房主可點「下一題」立即跳轉）` : '手動換題模式：等待房主點擊「下一題 ⏭」';
+        $('myStatusHint').textContent = waitSec;
       }
 
       // ============================================================
@@ -3084,22 +3196,37 @@
 
         const mvpRow = $('mvpBadgesRow');
         mvpRow.innerHTML = '';
-        const fastestCandidates = ranked.filter((p) => typeof p.fastestSec === 'number');
-        const fastestPlayer = fastestCandidates.sort((a, b) => a.fastestSec - b.fastestSec)[0];
+        const awardTexts = [];
+        const addAward = (text, cls) => {
+          awardTexts.push(text);
+          const span = document.createElement('span');
+          span.className = `inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold ${cls}`;
+          span.textContent = text;
+          mvpRow.appendChild(span);
+        };
+
+        const fastestPlayer = ranked.filter((p) => typeof p.fastestSec === 'number').sort((a, b) => a.fastestSec - b.fastestSec)[0];
         const streakPlayer = ranked.slice().sort((a, b) => (b.maxStreak || 0) - (a.maxStreak || 0))[0];
+        const wildGuesser = ranked.slice().sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0))[0];
+        const skipMaster = ranked.slice().sort((a, b) => (b.skipCount || 0) - (a.skipCount || 0))[0];
+        const flawlessPlayer = ranked.find((p) => p.correctCount >= 3 && (p.wrongCount || 0) === 0 && (p.skipCount || 0) === 0);
 
         if (fastestPlayer) {
-          const b1 = document.createElement('span');
-          b1.className = 'inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3.5 py-1 text-xs font-bold text-cyan-200';
-          b1.textContent = `⚡ 最速搶答王：${fastestPlayer.name}（單題 ${fastestPlayer.fastestSec}s）`;
-          mvpRow.appendChild(b1);
+          addAward(`⚡ 手速怪：${fastestPlayer.name}（最快 ${fastestPlayer.fastestSec}s）`, 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200');
         }
         if (streakPlayer && (streakPlayer.maxStreak || 0) >= 2) {
-          const b2 = document.createElement('span');
-          b2.className = 'inline-flex items-center gap-1.5 rounded-full border border-pink-400/40 bg-pink-500/15 px-3.5 py-1 text-xs font-bold text-pink-200';
-          b2.textContent = `🔥 最長連搶王：${streakPlayer.name}（連搶 ${streakPlayer.maxStreak} 題）`;
-          mvpRow.appendChild(b2);
+          addAward(`🔥 連勝魔王：${streakPlayer.name}（連對 ${streakPlayer.maxStreak} 題）`, 'border-pink-400/40 bg-pink-500/15 text-pink-200');
         }
+        if (flawlessPlayer) {
+          addAward(`🎯 零失誤神人：${flawlessPlayer.name}`, 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200');
+        }
+        if (wildGuesser && (wildGuesser.wrongCount || 0) >= 2) {
+          addAward(`🤡 瞎猜之王：${wildGuesser.name}（猜錯 ${wildGuesser.wrongCount} 題）`, 'border-amber-400/40 bg-amber-500/15 text-amber-200');
+        }
+        if (skipMaster && (skipMaster.skipCount || 0) >= 2) {
+          addAward(`🏳️ 放棄大師：${skipMaster.name}（放棄 ${skipMaster.skipCount} 題）`, 'border-slate-500/50 bg-slate-800/80 text-slate-200');
+        }
+        state.lastAwardTexts = awardTexts;
         mvpRow.classList.toggle('hidden', mvpRow.children.length === 0);
 
         $('replaySameRoomBtn').classList.toggle('hidden', state.role !== 'host');
@@ -3306,6 +3433,19 @@
           hostStartQuestion(state.currentIdx + 1);
         });
 
+        $('reactionBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-emoji]');
+          if (!btn) return;
+          const emoji = btn.dataset.emoji;
+          const senderName = state.myName || '玩家';
+          spawnFloatingEmoji(emoji, senderName);
+          if (state.role === 'host') {
+            sendToAllGuests({ type: 'REACTION', emoji, senderName, _originId: state.myId });
+          } else {
+            sendToHost({ type: 'REACTION', emoji, senderName, senderId: state.myId });
+          }
+        });
+
         $('clearLbBtn').addEventListener('click', () => {
           try {
             const all = getLeaderboards();
@@ -3450,6 +3590,7 @@
               const avg = p.correctCount > 0 ? `${(p.totalCorrectTimeMs / 1000 / p.correctCount).toFixed(2)}s` : '--';
               return `${medal} ${p.name}：${p.score.toLocaleString()} 分（搶答 ${p.correctCount} 題｜均速 ${avg}）`;
             }),
+            ...(Array.isArray(state.lastAwardTexts) && state.lastAwardTexts.length ? [`🎖 本局趣味稱號：${state.lastAwardTexts.join(' ｜ ')}`] : []),
             `🔗 一起來玩：${buildInviteUrl()}`
           ];
           const ok = await copyText(lines.join('\n'));
