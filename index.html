@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本動漫角色 1～5 人填空搶答｜200 部日本動漫 300 題</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #1e1b4b 0%, #0b1020 45%, #070a14 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-soft {
+      background: rgba(30, 41, 59, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(236, 72, 153, 0.35);
+      filter: brightness(1.06);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .choice-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: #818cf8;
+      background: rgba(49, 46, 129, 0.68);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+    }
+    .choice-btn.correct {
+      background: rgba(16, 185, 129, 0.26) !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.38) !important;
+    }
+    .choice-btn.wrong {
+      background: rgba(244, 63, 94, 0.24) !important;
+      border-color: #f43f5e !important;
+      animation: shake 0.32s ease;
+    }
+    .choice-btn.dimmed {
+      opacity: 0.42;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, rgba(30,41,59,0.7) 25%, rgba(51,65,85,0.9) 50%, rgba(30,41,59,0.7) 75%);
+      background-size: 200% 100%;
+      animation: shimmerMove 1.4s infinite linear;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(236, 72, 153, 0.88));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-500/30 selection:text-pink-100">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-pink-500 text-lg font-black text-white shadow-lg shadow-indigo-500/25">
+          ⚡
+        </span>
+        <div>
+          <div class="text-sm font-extrabold tracking-tight text-white sm:text-base group-hover:text-indigo-300 transition-colors">
+            動漫角色 1～5 人即時搶答
+          </div>
+          <div class="text-[11px] text-slate-400">限定日本動漫 200 部 · 300 題填空搶答 · 每題 40 秒</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="netBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs font-medium text-slate-300">
+          <span id="netDot" class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="netStatusText">建立同步房間中...</span>
+        </span>
+        <span id="poolBadge" class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs font-medium text-slate-300">
+          <span class="h-2 w-2 rounded-full bg-slate-500" id="poolDot"></span>
+          <span id="poolStatusText">題庫待命</span>
+        </span>
+        <button id="soundToggleBtn" type="button" title="切換音效" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-indigo-400/60 hover:text-white transition-colors">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="pointer-events-none fixed top-16 left-1/2 z-50 -translate-x-1/2 flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-5xl px-4 py-5 sm:py-7">
+
+    <!-- ==================== VIEW 1: LOBBY ==================== -->
+    <section id="lobbyView" class="space-y-5 animate-pop">
+
+      <!-- Guest Joined Banner -->
+      <div id="guestBanner" class="hidden rounded-2xl border border-cyan-400/40 bg-gradient-to-r from-cyan-500/15 via-indigo-500/15 to-pink-500/15 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/20 text-xl">🎮</span>
+            <div>
+              <div class="text-sm font-extrabold text-white" id="guestBannerTitle">已加入好友的同步房間！</div>
+              <div class="text-xs text-slate-300" id="guestBannerSub">等待房主按下「開始遊戲」，屆時所有人會同時進入相同題目畫面。</div>
+            </div>
+          </div>
+          <button id="leaveRoomBtn" type="button" class="rounded-xl border border-slate-600 bg-slate-900/80 px-3.5 py-2 text-xs font-bold text-slate-200 hover:border-rose-400 hover:text-rose-300 transition-colors">
+            離開並自建房間
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero + 5-Player Sync Room -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7">
+        <div class="grid gap-6 lg:grid-cols-12">
+
+          <!-- Left Column: Title, Rules, Nickname, Start -->
+          <div class="lg:col-span-6 flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-300">
+                <span>🇯🇵 限定日本動漫</span>
+                <span>•</span>
+                <span>👥 1～5 人同步畫面</span>
+                <span>•</span>
+                <span>⏱ 每題 40 秒倒數</span>
+                <span>•</span>
+                <span>👑 搶答獨拿制</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+                看角色猜動漫名<br />
+                <span class="bg-gradient-to-r from-indigo-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">
+                  200 部日本動漫 · 300 題填空搶答
+                </span>
+              </h1>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <li>• <strong class="text-white">1 人就能開局，最多 5 人同畫面</strong>看角色圖直接填空輸入動漫名（中／日／英／常見簡稱皆可）。</li>
+                <li>• 每題最多倒數 <strong class="text-amber-300">40 秒</strong>，從 0 分開始往上加，答對一題得 <strong class="text-emerald-300">+1 分</strong>，答錯不扣分。</li>
+                <li>• <strong class="text-emerald-300">提早答對獨拿分數</strong>並立即公布正解進下一題；若全員答錯或超時也立即揭曉進下一題！</li>
+              </ul>
+            </div>
+
+            <!-- Player Name & Start Button -->
+            <div class="space-y-3 pt-1">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input id="playerNameInput" type="text" maxlength="14" placeholder="輸入你的玩家暱稱"
+                  class="w-full sm:w-52 rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-sm font-semibold text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                <button id="startGameBtn" type="button"
+                  class="btn-primary flex-1 rounded-xl px-5 py-3 text-base font-extrabold text-white shadow-lg flex items-center justify-center gap-2">
+                  <span id="startBtnText">🚀 立即開始遊戲</span>
+                  <span id="startCountLabel" class="rounded-md bg-white/20 px-2 py-0.5 text-xs font-bold">300 題</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                <span>房間代碼：</span>
+                <span id="roomCodeDisplay" class="rounded-md bg-slate-900 border border-slate-700 px-2 py-0.5 font-mono text-xs font-extrabold text-amber-300 tracking-wider"></span>
+                <button id="copyInviteLinkBtn" type="button" class="rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-1 text-xs font-bold text-indigo-200 hover:bg-indigo-500/30 transition-colors">
+                  🔗 複製邀請連結
+                </button>
+                <button id="copyRoomCodeBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-bold text-slate-200 hover:text-white transition-colors">
+                  📋 複製房號
+                </button>
+                <button id="randomSeedBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-bold text-slate-300 hover:text-white transition-colors">
+                  🎲 換房號
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: 5-Player Live Seats + Join Friend Room -->
+          <div class="lg:col-span-6 glass-soft rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">房間玩家席位</span>
+                  <span id="seatCountPill" class="rounded-full bg-indigo-500/20 border border-indigo-400/30 px-2 py-0.5 font-mono text-xs font-bold text-indigo-200">1 / 5</span>
+                </div>
+                <button id="addBotBtn" type="button" class="rounded-lg border border-pink-400/40 bg-pink-500/15 px-2.5 py-1 text-[11px] font-bold text-pink-200 hover:bg-pink-500/25 transition-colors">
+                  + 加入模擬對手測試
+                </button>
+              </div>
+
+              <!-- 5 Player Slots -->
+              <div id="lobbySeatsList" class="space-y-2">
+                <!-- Dynamically rendered 5 seats -->
+              </div>
+            </div>
+
+            <!-- Join Another Room -->
+            <div class="border-t border-slate-700/60 pt-3 space-y-2">
+              <label for="joinInput" class="block text-xs font-medium text-slate-300">加入好友房間（貼上邀請連結或房號）</label>
+              <div class="flex gap-2">
+                <input id="joinInput" type="text" placeholder="例如 ANI-7K3P9 或整段連結..."
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950/75 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-pink-400 focus:outline-none" />
+                <button id="applyJoinBtn" type="button"
+                  class="shrink-0 rounded-xl bg-pink-600/90 px-4 py-2 text-xs font-bold text-white hover:bg-pink-500 transition-colors">
+                  連線加入
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Room Settings Grid (Host editable, Guest synced read-only) -->
+      <div class="grid gap-4 md:grid-cols-3" id="settingsPanel">
+        <!-- Question Count -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">題數模式</h2>
+            <span class="text-[11px] text-slate-400">限定日本 200 部</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2" id="countGroup">
+            <button type="button" data-count="30" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">30 題</button>
+            <button type="button" data-count="100" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">100 題</button>
+            <button type="button" data-count="300" class="seg-btn active rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">300 題</button>
+          </div>
+          <p class="text-[11px] text-slate-400">300 題完整涵蓋 200 部人氣動漫角色，順序由房號種子碼固定。</p>
+        </div>
+
+        <!-- Title Language -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">正解顯示語言</h2>
+            <span class="text-[11px] text-slate-400">同步套用全員</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2" id="langGroup">
+            <button type="button" data-lang="zh" class="seg-btn active rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">繁中優先</button>
+            <button type="button" data-lang="ja" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">日文原名</button>
+            <button type="button" data-lang="en" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">英文名稱</button>
+          </div>
+          <p class="text-[11px] text-slate-400">作答時輸入中文、簡稱、日文或英文皆可判定答對，此項僅控制揭曉時顯示的主標題。</p>
+        </div>
+
+        <!-- Reveal Pause Duration -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">揭曉正解停留</h2>
+            <span class="text-[11px] text-slate-400">按 Enter 送出答案</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2" id="paceGroup">
+            <button type="button" data-pace="1200" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">極速 1.2s</button>
+            <button type="button" data-pace="2200" class="seg-btn active rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">標準 2.2s</button>
+            <button type="button" data-pace="3200" class="seg-btn rounded-xl border border-slate-700 bg-slate-900/70 py-2 text-xs font-bold text-slate-300 hover:text-white transition-all">輕鬆 3.2s</button>
+          </div>
+          <p class="text-[11px] text-slate-400">有人答對、全員答錯或 40 秒時間到，揭曉正解後自動同步下一題。</p>
+        </div>
+      </div>
+
+      <!-- Local Past Records for Current Seed -->
+      <div id="lobbyLeaderboardCard" class="glass-card rounded-2xl p-5 hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-white">🏅 歷史對戰紀錄 (<span id="lbSeedLabel" class="font-mono text-amber-300"></span>)</h2>
+          <button id="clearLbBtn" type="button" class="text-xs text-slate-400 hover:text-rose-400 transition-colors">清除紀錄</button>
+        </div>
+        <div id="lobbyLeaderboardList" class="space-y-2"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: LOADING ==================== -->
+    <section id="loadingView" class="hidden py-10 animate-pop">
+      <div class="glass-card mx-auto max-w-lg rounded-3xl p-7 text-center space-y-5">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-pink-500/20 border border-indigo-400/30 text-3xl animate-pulse">
+          ✨
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold text-white" id="loadingTitle">正在載入 200 部日本動漫題庫...</h2>
+          <p class="mt-1.5 text-sm text-slate-400" id="loadingSubtitle">房主載入完成後，會立即同步推播題目給房間內所有玩家</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="loadingBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-pink-500 to-amber-400 transition-all duration-300" style="width: 8%;"></div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-400 font-mono">
+            <span id="loadingStepText">初始化連線中...</span>
+            <span id="loadingPercent">8%</span>
+          </div>
+        </div>
+
+        <div id="loadingErrorBox" class="hidden rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-left space-y-3">
+          <div class="text-sm font-bold text-rose-300">⚠️ 題庫載入失敗</div>
+          <p class="text-xs text-rose-200/90" id="loadingErrorText">無法連線至動漫圖庫 API，請確認網路狀態或稍後重試。</p>
+          <div class="flex gap-2">
+            <button id="retryLoadBtn" type="button" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400">重新載入</button>
+            <button id="cancelLoadBtn" type="button" class="rounded-xl border border-slate-600 px-4 py-2 text-xs font-bold text-slate-300 hover:text-white">返回大廳</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: GAMEPLAY ==================== -->
+    <section id="gameView" class="hidden space-y-3 pb-40 sm:pb-10 animate-pop">
+
+      <!-- Compact Top HUD: Question Progress + 40s Countdown + My Score -->
+      <div class="glass-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3 sm:gap-5">
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-[11px] text-slate-400">題號</span>
+              <span class="text-base sm:text-lg font-black font-mono text-white">
+                <span id="hudCurrent">1</span><span class="text-slate-500 text-xs sm:text-sm"> / <span id="hudTotal">300</span></span>
+              </span>
+            </div>
+            <div class="h-5 w-px bg-slate-700/80"></div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-[11px] text-slate-400">倒數</span>
+              <span id="hudCountdown" class="text-base sm:text-xl font-black font-mono text-cyan-300">40.0s</span>
+            </div>
+            <div class="h-5 w-px bg-slate-700/80"></div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-[11px] text-slate-400">我的分數</span>
+              <span id="hudMyScore" class="text-base sm:text-lg font-black font-mono text-emerald-300">0 分</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="hidden md:inline-block rounded-lg bg-slate-800/90 px-2.5 py-1 font-mono text-[11px] text-slate-400">
+              房號：<span id="hudSeed" class="text-slate-200"></span>
+            </span>
+            <button id="pauseVoteBtn" type="button" class="hidden rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition-colors">
+              ⏸ 暫停
+            </button>
+            <button id="earlyEndBtn" type="button" class="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 transition-colors">
+              🚪 提前結束這輪
+            </button>
+          </div>
+        </div>
+
+        <!-- 40-Second Live Countdown Bar -->
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="countdownBar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-pink-500 transition-[width] duration-75" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Multiplayer Pause / Resume Vote Banner -->
+      <div id="voteBanner" class="hidden rounded-2xl border border-amber-400/50 bg-amber-950/75 px-4 py-3 backdrop-blur-md animate-pop">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div id="voteBannerTitle" class="text-sm font-extrabold text-amber-200">⏸ 暫停投票進行中</div>
+            <div id="voteBannerSub" class="text-xs text-amber-100/85">需全員同意才會暫停遊戲</div>
+          </div>
+          <div id="voteActionBtns" class="flex items-center gap-2">
+            <button id="voteApproveBtn" type="button" class="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-500 transition-colors">
+              同意
+            </button>
+            <button id="voteRejectBtn" type="button" class="rounded-xl border border-rose-400/50 bg-rose-600/25 px-3.5 py-1.5 text-xs font-extrabold text-rose-200 hover:bg-rose-600/40 transition-colors">
+              不同意
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paused State Card (when unanimous pause is active) -->
+      <div id="pausedBanner" class="hidden rounded-2xl border border-cyan-400/50 bg-slate-900/95 p-5 text-center space-y-3 animate-pop">
+        <div class="text-2xl">⏸</div>
+        <div class="text-base sm:text-lg font-extrabold text-white">遊戲已全員同意暫停</div>
+        <div class="text-xs text-slate-300" id="pausedSubText">倒數計時已凍結。欲結束暫停並繼續遊戲，需房間內所有在場玩家再次同意。</div>
+        <div class="flex justify-center gap-2.5 pt-1">
+          <button id="requestResumeBtn" type="button" class="btn-primary rounded-xl px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white">
+            ▶ 發起結束暫停投票
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Gameplay Grid: Stage + Input (Left/Top), Live Score Ranking (Right/Bottom, only when >1 player) -->
+      <div id="gameplayGrid" class="grid gap-3.5 lg:grid-cols-12 items-start">
+
+        <!-- Left / Primary Stage: Image + Unobstructed Blank Input -->
+        <div id="gameStageCol" class="lg:col-span-12 glass-card rounded-3xl p-3.5 sm:p-5 space-y-3">
+          <!-- Character Image Box (compact so input always stays above mobile keyboard) -->
+          <div class="relative mx-auto flex h-[175px] sm:h-[250px] w-full max-w-lg items-center justify-center overflow-hidden rounded-2xl bg-slate-950/90 border border-slate-800">
+            <img id="charBackdrop" src="" alt="" aria-hidden="true"
+              class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 blur-2xl scale-110 transition-opacity duration-300" />
+
+            <div id="imgShimmer" class="shimmer absolute inset-0 flex items-center justify-center">
+              <span class="text-xs font-semibold text-slate-400">同步載入角色圖片中...</span>
+            </div>
+
+            <img id="charImage" src="" alt="動漫角色圖片"
+              class="relative z-10 max-h-full max-w-full object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.65)] transition-opacity duration-200 opacity-0" />
+          </div>
+
+          <!-- Reveal Banner (placed cleanly in normal flow so it NEVER covers the image or typing box) -->
+          <div id="feedbackBanner" class="hidden rounded-2xl px-4 py-2.5 border text-sm font-bold animate-pop">
+            <div id="feedbackMain" class="text-sm sm:text-base font-extrabold"></div>
+            <div id="feedbackSub" class="mt-0.5 text-xs opacity-90"></div>
+          </div>
+
+          <!-- Fill-in-the-Blank Answer Box -->
+          <form id="answerForm" class="space-y-2" autocomplete="off">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="answerInput" type="text" maxlength="80" enterkeyhint="send" placeholder="直接輸入動漫名稱（中／日／英／簡稱）"
+                class="flex-1 rounded-2xl border-2 border-slate-600 bg-slate-950 px-4 py-3 text-base font-bold text-white placeholder-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all" />
+              <div class="flex gap-2">
+                <button id="submitAnswerBtn" type="submit"
+                  class="btn-primary flex-1 sm:flex-none rounded-2xl px-5 py-3 text-sm sm:text-base font-extrabold text-white shadow-lg">
+                  ⚡ 送出
+                </button>
+                <button id="skipAnswerBtn" type="button"
+                  class="rounded-2xl border border-slate-700 bg-slate-800/90 px-4 py-3 text-xs sm:text-sm font-bold text-slate-300 hover:border-rose-400/60 hover:text-rose-200 transition-colors">
+                  放棄
+                </button>
+              </div>
+            </div>
+            <div id="myGuessFeedback" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/35 px-3.5 py-2 text-xs font-bold text-rose-200"></div>
+          </form>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
+            <span>按 <kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200 font-mono">Enter</kbd> 直接送出 ｜ 中／日／英／簡稱皆可</span>
+            <span id="myStatusHint" class="font-semibold text-indigo-300">答對 +1 分、答錯不扣分，最先答對者獨拿！</span>
+          </div>
+        </div>
+
+        <!-- Right / Bottom Panel: Live Real-Time Score Ranking (ONLY shown when > 1 player) -->
+        <aside id="liveRankingPanel" class="hidden lg:col-span-4 glass-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+              <span>🏆</span>
+              <span>即時分數排名</span>
+            </h3>
+            <span id="livePlayerCountBadge" class="rounded-full bg-indigo-500/20 border border-indigo-400/30 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-200">2 人對戰</span>
+          </div>
+          <div id="livePlayersStrip" class="space-y-2">
+            <!-- Dynamically sorted real-time rankings -->
+          </div>
+        </aside>
+
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 4: FINAL RANKINGS ==================== -->
+    <section id="resultView" class="hidden space-y-6 animate-pop">
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/80 px-3.5 py-1 text-xs font-mono text-slate-300">
+            <span>房號：<strong id="resSeed" class="text-amber-300"></strong></span>
+            <span>•</span>
+            <span id="resModeLabel">300 題決戰結束</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white" id="resHeadline">🏆 最終排行榜出爐！</h2>
+          <p class="text-sm text-slate-300" id="resSubHeadline"></p>
+        </div>
+
+        <!-- Top 3 Podium (shown when >= 2 players, or single champion card) -->
+        <div id="podiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto items-end"></div>
+
+        <!-- Full 1-5 Players Ranking Table -->
+        <div class="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-900/75 text-left">
+          <div class="grid grid-cols-12 border-b border-slate-800 bg-slate-950/70 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div class="col-span-2">名次</div>
+            <div class="col-span-4">玩家</div>
+            <div class="col-span-3 text-right">總分</div>
+            <div class="col-span-3 text-right">搶答 / 均速</div>
+          </div>
+          <div id="finalRankingRows" class="divide-y divide-slate-800/80"></div>
+        </div>
+
+        <!-- Share & Play Again Buttons -->
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button id="copyShareTextBtn" type="button" class="btn-primary rounded-xl px-5 py-3 text-sm font-extrabold text-white">
+            📋 複製本局排行榜戰報
+          </button>
+          <button id="replaySameRoomBtn" type="button" class="rounded-xl border border-indigo-400/50 bg-indigo-500/20 px-5 py-3 text-sm font-bold text-indigo-100 hover:bg-indigo-500/30 transition-colors">
+            🔁 原班人馬再戰一局
+          </button>
+          <button id="backToLobbyBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-bold text-slate-200 hover:text-white transition-colors">
+            🏠 返回房間大廳
+          </button>
+        </div>
+      </div>
+
+      <!-- Questions Review -->
+      <div id="reviewSection" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-white">📝 本局題目回顧 (<span id="reviewCountText">0</span>)</h3>
+          <div class="flex gap-2">
+            <button id="filterMissedBtn" type="button" class="seg-btn active rounded-lg border border-slate-700 px-3 py-1 text-xs font-bold text-slate-300">無人答對</button>
+            <button id="filterAllBtn" type="button" class="seg-btn rounded-lg border border-slate-700 px-3 py-1 text-xs font-bold text-slate-300">全部題目</button>
+          </div>
+        </div>
+        <div id="reviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- In-page Early End Confirmation Modal -->
+  <div id="quitModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 space-y-4 animate-pop">
+      <h3 class="text-lg font-extrabold text-white" id="quitModalTitle">是否提前結束這輪遊戲？</h3>
+      <p class="text-sm text-slate-300" id="quitModalDesc">按「是」會回到主畫面，你在這局的分數將定格保留；若其他玩家都離開，最後剩下的玩家將直接獲勝。按「否」則回到遊戲。</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancelQuitBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-5 py-2 text-xs font-bold text-slate-200 hover:text-white">否（回到遊戲）</button>
+        <button id="confirmQuitBtn" type="button" class="rounded-xl bg-rose-600 px-5 py-2 text-xs font-bold text-white hover:bg-rose-500">是（回主畫面）</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. TRADITIONAL CHINESE (TAIWAN) POPULAR ANIME TITLE MAP
+      // ============================================================
+      const ZH_TITLE_BY_ID = {
+        16498: '進擊的巨人', 101922: '鬼滅之刃', 1535: '死亡筆記本', 113415: '咒術迴戰',
+        21459: '我的英雄學院', 20: '火影忍者', 21: '航海王 ONE PIECE', 11061: 'HUNTER×HUNTER 獵人',
+        5114: '鋼之鍊金術師 BROTHERHOOD', 21087: '一拳超人', 11757: '刀劍神域', 20605: '東京喰種',
+        21519: '你的名字。', 19815: 'NO GAME NO LIFE 遊戲人生', 20954: '聲之形', 9253: '命運石之門 Steins;Gate',
+        21355: 'Re:從零開始的異世界生活', 1575: 'Code Geass 反叛的魯路修', 20583: '排球少年!!', 101348: '海盜戰記',
+        127230: '鏈鋸人', 140960: 'SPY×FAMILY 間諜家家酒', 154587: '葬送的芙莉蓮', 150672: '【我推的孩子】',
+        269: 'BLEACH 死神', 1735: '火影忍者 疾風傳', 21856: '紫羅蘭永恆花園', 20665: '四月是你的謊言',
+        20755: '暗殺教室', 97940: '黑色五葉草', 21507: '路人超能100', 101280: '關於我轉生變成史萊姆這檔事',
+        21202: '為美好的世界獻上祝福！', 20832: 'OVERLORD', 99263: '盾之勇者成名錄', 108465: '無職轉生～到了異世界就拿出真本事～',
+        101921: '輝夜姬想讓人告白～天才們的戀愛頭腦戰～', 101291: '青春豬頭少年不會夢到兔女郎學姊', 124080: '堀與宮村', 130003: '孤獨搖滾！',
+        161645: '藥師少女的獨語', 137822: '藍色監獄', 151807: '我獨自升級', 171018: '膽大黨',
+        159322: '怪獸 8 號', 153800: '肌肉魔法使-MASHLE-', 153518: '迷宮飯', 143270: 'Lycoris Recoil 莉可麗絲',
+        120377: '電馭叛客：邊緣行者', 116589: '86—不存在的戰區—', 97986: '來自深淵', 101759: '約定的夢幻島',
+        105333: 'Dr.STONE 新石紀', 105310: '炎炎消防隊', 120120: '東京復仇者', 163270: 'WIND BREAKER—防風少年—',
+        21311: '文豪野犬', 918: '銀魂', 30: '新世紀福音戰士', 2001: '天元突破 紅蓮螺巖',
+        9756: '魔法少女小圓', 14719: 'JoJo的奇妙冒險', 20474: 'JoJo的奇妙冒險 星塵遠征軍', 1: '星際牛仔 Cowboy Bebop',
+        205: '混沌武士', 19: '怪物 MONSTER', 199: '神隱少女', 431: '霍爾的移動城堡',
+        164: '魔法公主', 523: '龍貓', 6702: 'FAIRY TAIL 魔導少年', 20789: '七大罪',
+        21804: '齊木楠雄的災難', 20623: '寄生獸 生命的準則', 13601: 'PSYCHO-PASS 心靈判官', 10087: 'Fate/Zero',
+        19603: 'Fate/stay night [UBW]', 5081: '化物語', 6547: 'Angel Beats!', 2167: 'CLANNAD',
+        9989: '我們仍未知道那天所看見的花名。', 12189: '冰菓', 4081: '夏目友人帳', 11111: 'Another',
+        10620: '未來日記', 11741: '命運停駐之夜', 20507: '流浪神差', 9919: '青之驅魔師',
+        11771: '影子籃球員', 170: '灌籃高手', 235: '名偵探柯南', 813: '七龍珠 Z',
+        223: '七龍珠', 249: '犬夜叉', 135: '棋靈王', 22: '網球王子',
+        145: '魔卡少女櫻 庫洛魔法使', 527: '寶可夢', 20464: '排球少年!!', 100977: '工作細胞',
+        108463: '地縛少年花子君', 107693: '入間同學入魔了！', 103572: '五等分的新娘', 113813: '出租女友',
+        132405: '戀上換裝娃娃', 139518: '我內心的糟糕念頭', 154965: '和山田談場Lv999的戀愛', 162804: '不時輕聲地以俄語遮羞的鄰座艾莉同學',
+        171457: '敗北女角太多了！', 127720: '國王排名', 99699: '黃金神威', 107660: '躍動青春',
+        128705: '藍色時期', 21234: '只有我不存在的城市', 20992: '食戟之靈', 20931: '斬！赤紅之瞳',
+        18679: 'KILL la KILL 雙斬少女', 20689: '亞人', 20785: '境界觸發者', 11759: '加速世界',
+        15809: '打工吧！魔王大人', 14813: '果然我的青春戀愛喜劇搞錯了。', 4224: 'TIGER×DRAGON！龍與虎', 14227: '鄰座的怪同學',
+        6045: '只想告訴你', 10793: '罪惡王冠', 18153: '境界的彼方', 20850: '死亡遊行',
+        21034: '監獄學園', 11617: '惡魔高校 D×D', 20973: '終結的熾天使', 21613: 'ReLIFE 重返17歲',
+        21827: '小林家的龍女僕', 98444: '搖曳露營△', 99423: 'DARLING in the FRANXX', 101920: '哥布林殺手',
+        108632: '慎重勇者', 128547: '奇巧計程車', 131586: '夏日時光', 142838: '地獄樂',
+        151970: '香格里拉·開拓異境', 155963: '天國大魔境', 163132: 'BanG Dream! It\'s MyGO!!!!!', 164212: 'GIRLS BAND CRY',
+        20709: '魔法科高中的劣等生', 5680: 'K-ON！輕音部', 849: '涼宮春日的憂鬱', 2251: 'BACCANO! 大騷動!',
+        6746: '無頭騎士異聞錄 DuRaRaRa!!', 13125: '來自新世界', 20594: '乒乓', 10165: '日常',
+        3588: '噬魂者', 14741: '中二病也想談戀愛！', 13759: '櫻花莊的寵物女孩', 20657: '月刊少女野崎同學',
+        21699: '冰上的尤里', 21127: '干物妹！小埋', 97668: '狂賭之淵', 98659: '歡迎來到實力至上主義的教室',
+        100643: '香蕉魚 BANANA FISH', 103900: '多羅羅', 108725: '神之塔', 113418: '高校之神',
+        136430: '徹夜之歌', 140439: '想要成為影之強者！', 150075: '天官賜福', 126403: '時光代理人',
+        15583: '約會大作戰', 4654: '魔法禁書目錄', 6213: '科學超電磁砲', 245: '麻辣教師 GTO',
+        33: '烙印勇士', 263: '第一神拳', 790: '死亡代理人', 339: '玲音 Serial Experiments Lain',
+        43: '攻殼機動隊', 47: '阿基拉 AKIRA', 578: '螢火蟲之墓', 512: '魔女宅急便',
+        104157: '天氣之子', 142770: '鈴芽之旅', 105334: '水果籃子', 112641: '異世界歸來的舅舅'
+      };
+
+      const MAX_PLAYERS = 5;
+      const QUESTION_DURATION_MS = 40000;
+      const PLAYER_COLORS = ['#818cf8', '#f472b6', '#34d399', '#fbbf24', '#38bdf8'];
+      const BOT_NAMES = ['秋葉原速手', '二次元百科', '雷姆教主', '芙莉蓮旅人', '五條悟粉絲'];
+
+      // ============================================================
+      // 2. DETERMINISTIC PRNG (FNV-1a + Mulberry32)
+      // ============================================================
+      function hashSeed(str) {
+        let h = 2166136261 >>> 0;
+        const s = String(str || 'ANI-2026').trim().toUpperCase();
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(seedInt) {
+        let a = seedInt >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function seededShuffle(arr, rng) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function generateRandomSeed() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = 'ANI-';
+        for (let i = 0; i < 6; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function randomId(prefix = 'p') {
+        return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
+      }
+
+      // ============================================================
+      // 3. SYNTHESIZED SOUND EFFECTS (Web Audio API)
+      // ============================================================
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        ensureCtx() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        playCorrect() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [587.33, 880].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.06 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.06);
+            osc.stop(now + idx * 0.06 + 0.26);
+          });
+        },
+        playWrong() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(130, now + 0.22);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        },
+        playTick() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(760, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        },
+        playFanfare() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.09 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.38);
+          });
+        }
+      };
+
+      // ============================================================
+      // 4. ANILIST API FETCHING & 200-ANIME / 300-QUESTION BUILDER
+      // ============================================================
+      const CACHE_KEY = 'anime_quiz_pool_v3_jp_200';
+      const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+      const LB_KEY = 'anime_quiz_multi_lb_v3';
+
+      const ANILIST_QUERY = `
+        query ($page: Int, $perPage: Int, $sort: [MediaSort]) {
+          Page(page: $page, perPage: $perPage) {
+            media(type: ANIME, countryOfOrigin: JP, format_in: [TV, MOVIE, ONA], sort: $sort, isAdult: false) {
+              id
+              title { romaji english native }
+              synonyms
+              relations { edges { relationType node { id } } }
+              characters(sort: [ROLE, FAVOURITES_DESC], perPage: 4) {
+                edges {
+                  role
+                  node {
+                    id
+                    name { full native }
+                    image { large }
+                  }
+                }
+              }
+            }
+          }
+        }
+      `;
+
+      function pickChineseTitle(media) {
+        if (ZH_TITLE_BY_ID[media.id]) return ZH_TITLE_BY_ID[media.id];
+        if (Array.isArray(media.synonyms)) {
+          const zhSyn = media.synonyms.find(
+            (s) => typeof s === 'string' && /[\u4e00-\u9fff]/.test(s) && !/[\u3040-\u30ff\uac00-\ud7af]/.test(s)
+          );
+          if (zhSyn) return zhSyn;
+        }
+        return media.title.native || media.title.english || media.title.romaji;
+      }
+
+      function getDisplayTitle(anime, lang) {
+        if (lang === 'zh') return anime.zh || anime.native || anime.en || anime.romaji;
+        if (lang === 'ja') return anime.native || anime.romaji || anime.en;
+        return anime.en || anime.romaji || anime.native;
+      }
+
+      async function fetchAniListPage(page, sortMode = 'POPULARITY_DESC', attempt = 1) {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ query: ANILIST_QUERY, variables: { page, perPage: 50, sort: [sortMode] } })
+        });
+        if (res.status === 429 && attempt <= 3) {
+          await new Promise((r) => setTimeout(r, 1200 * attempt));
+          return fetchAniListPage(page, sortMode, attempt + 1);
+        }
+        if (!res.ok) throw new Error(`AniList API 回應錯誤 (${res.status})`);
+        const json = await res.json();
+        if (json.errors && json.errors.length) throw new Error(json.errors[0].message || 'GraphQL 查詢失敗');
+        return (json.data && json.data.Page && json.data.Page.media) || [];
+      }
+
+      function loadCachedPool() {
+        try {
+          const raw = localStorage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.anime) || parsed.anime.length < 200) return null;
+          if (Date.now() - (parsed.ts || 0) > CACHE_TTL_MS) return null;
+          return parsed.anime;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveCachedPool(animeList) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), anime: animeList }));
+        } catch (e) {}
+      }
+
+      async function fetchFreshAnimePool(onProgress) {
+        const sortModes = ['POPULARITY_DESC', 'FAVOURITES_DESC', 'SCORE_DESC'];
+        const chosenSort = sortModes[Math.floor(Math.random() * sortModes.length)];
+        const startPageOffset = Math.floor(Math.random() * 2); // 0 or 1 for extra freshness across rounds
+
+        const selectedAnime = [];
+        const selectedIds = new Set();
+        const seenCharIds = new Set();
+        const seenTitleKeys = new Set();
+
+        for (let step = 0; step < 12 && selectedAnime.length < 200; step++) {
+          const page = step + 1 + startPageOffset;
+          const pct = Math.min(92, Math.round((selectedAnime.length / 200) * 85) + 8);
+          onProgress(pct, `正在重新抓取全新日本動漫題庫（已收錄 ${selectedAnime.length} / 200 部）...`);
+
+          const mediaList = await fetchAniListPage(page, chosenSort);
+          if (!mediaList.length) break;
+
+          for (const m of mediaList) {
+            if (selectedAnime.length >= 200) break;
+            const relEdges = (m.relations && m.relations.edges) || [];
+            const hasSelectedRelated = relEdges.some(
+              (e) => (e.relationType === 'PREQUEL' || e.relationType === 'PARENT' || e.relationType === 'ALTERNATIVE') && e.node && selectedIds.has(e.node.id)
+            );
+            if (hasSelectedRelated) continue;
+
+            const charEdges = (m.characters && m.characters.edges) || [];
+            const validChars = [];
+            let overlaps = false;
+            for (const edge of charEdges) {
+              const node = edge && edge.node;
+              if (!node || !node.id) continue;
+              if (seenCharIds.has(node.id)) { overlaps = true; break; }
+              const img = node.image && node.image.large;
+              if (!img || img.includes('default.jpg')) continue;
+              validChars.push({
+                id: node.id,
+                name: (node.name && node.name.full) || 'Unknown',
+                nativeName: (node.name && node.name.native) || '',
+                img
+              });
+            }
+            if (overlaps || validChars.length === 0) continue;
+
+            const zhTitle = pickChineseTitle(m);
+            const titleKey = (zhTitle || '').toLowerCase().replace(/\s+/g, '');
+            if (seenTitleKeys.has(titleKey)) continue;
+
+            selectedIds.add(m.id);
+            seenTitleKeys.add(titleKey);
+            validChars.forEach((c) => seenCharIds.add(c.id));
+
+            const cleanSyns = Array.isArray(m.synonyms)
+              ? m.synonyms.filter((x) => typeof x === 'string' && x.length <= 60).slice(0, 8)
+              : [];
+            selectedAnime.push({
+              id: m.id,
+              zh: zhTitle,
+              native: (m.title && m.title.native) || '',
+              en: (m.title && m.title.english) || '',
+              romaji: (m.title && m.title.romaji) || '',
+              synonyms: cleanSyns,
+              chars: validChars.slice(0, 3)
+            });
+          }
+          if (selectedAnime.length < 200) await new Promise((r) => setTimeout(r, 180));
+        }
+
+        if (selectedAnime.length < 20) throw new Error('取得的有效動漫數量不足，請稍後再試。');
+        selectedAnime.sort((a, b) => a.id - b.id);
+        selectedAnime.forEach((a) => a.chars.sort((c1, c2) => c1.id - c2.id));
+        saveCachedPool(selectedAnime);
+        onProgress(100, `成功載入 ${selectedAnime.length} 部動漫與 300 題角色題庫！`);
+        return selectedAnime;
+      }
+
+      const EXTRA_ALIASES_BY_ID = {
+        16498: ['巨人', '進巨', '进击的巨人'],
+        101922: ['鬼滅', '鬼灭之刃', '鬼灭'],
+        1535: ['死亡筆記', '死筆', '死亡笔记'],
+        113415: ['咒術', '咒术回战', '咒术'],
+        21459: ['我英', '英雄學院', '我的英雄学院'],
+        20: ['火影', '火影忍者'],
+        21: ['海賊王', '海賊', '航海王', '海贼王', 'onepiece'],
+        11061: ['獵人', '全職獵人', '全职猎人', 'hxh'],
+        5114: ['鋼鍊', '鋼之鍊金術師', '钢之炼金术师', '钢炼', 'fmab'],
+        21087: ['一拳', 'opm'],
+        11757: ['刀劍', '刀剑神域', 'sao'],
+        20605: ['喰種', '东京喰种', '东京食尸鬼'],
+        21519: ['你的名字', '君名'],
+        19815: ['遊戲人生', '游戏人生', 'ngnl'],
+        20954: ['聲之形', '声之形'],
+        9253: ['命運石之門', '命运石之门', '石頭門'],
+        21355: ['re0', 're從零', '從零開始', '从零开始的异世界生活'],
+        1575: ['魯路修', '反叛的魯路修', '反叛的鲁路修', 'codegeass'],
+        20583: ['排球少年', '排球', '排少', '小排球'],
+        101348: ['海盜戰記', '冰海戰記', '冰海战记'],
+        127230: ['鏈鋸人', '電鋸人', '链锯人', '电锯人', 'csm'],
+        140960: ['間諜家家酒', '間諜過家家', '间谍过家家', 'spyfamily'],
+        154587: ['芙莉蓮', '葬送的芙莉莲', '芙莉莲'],
+        150672: ['我推的孩子', '我推', '推しの子'],
+        269: ['死神', 'bleach'],
+        21856: ['紫羅蘭', '紫罗兰永恒花园', '京紫'],
+        20665: ['四月', '四謊', '四月是你的谎言'],
+        20755: ['暗殺教室', '暗杀教室'],
+        97940: ['黑色五葉草', '黑色五叶草', '黑五'],
+        21507: ['靈能百分百', '灵能百分百', '路人超能100'],
+        101280: ['轉生史萊姆', '史萊姆', '萌王', '关于我转生变成史莱姆这档事'],
+        21202: ['美好世界', '為美好的世界獻上祝福', '为美好的世界献上祝福', 'konosuba'],
+        20832: ['不死者之王', '骨王', 'overlord'],
+        99263: ['盾勇', '盾之勇者', '盾之勇者成名录'],
+        108465: ['無職轉生', '無職', '无职转生'],
+        101921: ['輝夜姬', '輝夜大小姐', '辉夜大小姐想让我告白', '輝夜姬想讓人告白'],
+        101291: ['青春豬頭少年', '兔女郎學姊', '青春猪头少年'],
+        124080: ['堀與宮村', '堀与宫村'],
+        130003: ['孤獨搖滾', '孤独摇滚', '波奇'],
+        161645: ['藥師少女', '藥屋少女', '药屋少女的呢喃', '药师少女的独语'],
+        137822: ['藍色監獄', '蓝色监狱', '藍鎖'],
+        151807: ['我獨自升級', '我独自升级'],
+        171018: ['膽大黨', '胆大党', '超自然武裝噹噠噹', 'dandadan'],
+        159322: ['怪獸8號', '怪兽8号'],
+        153800: ['肌肉魔法使', '馬修', 'mashle'],
+        153518: ['迷宮飯', '迷宫饭'],
+        143270: ['莉可麗絲', '莉可丽丝', 'lycoris'],
+        120377: ['邊緣行者', '電馭叛客', '赛博朋克边缘行者'],
+        116589: ['86', '不存在的戰區', '86不存在的战区'],
+        97986: ['來自深淵', '来自深渊'],
+        101759: ['約定的夢幻島', '约定的梦幻岛', '夢幻島'],
+        105333: ['新石紀', '石紀元', 'drstone'],
+        105310: ['炎炎消防隊', '炎炎消防队'],
+        120120: ['東京復仇者', '东京复仇者', '東復'],
+        163270: ['防風少年', '防风少年', 'windbreaker'],
+        21311: ['文豪野犬', '文野'],
+        918: ['銀魂', '银魂'],
+        30: ['eva', '福音戰士', '新世纪福音战士'],
+        2001: ['天元突破', '紅蓮螺巖'],
+        9756: ['魔法少女小圓', '小圓', '魔法少女小圆'],
+        14719: ['jojo', 'jojo的奇妙冒險', 'jojo的奇妙冒险'],
+        20474: ['jojo', '星塵遠征軍'],
+        6702: ['妖精的尾巴', '魔導少年', '妖尾'],
+        20789: ['七大罪'],
+        21804: ['齊木楠雄', '齐木楠雄的灾难'],
+        20623: ['寄生獸', '寄生兽'],
+        13601: ['心靈判官', '心理測量者', 'psychopass'],
+        10087: ['fatezero', 'fz'],
+        19603: ['fatestaynight', 'fsn', 'ubw'],
+        5081: ['化物語', '物語系列', '化物语'],
+        9989: ['未聞花名', '未闻花名', '那朵花'],
+        12189: ['冰菓', '冰果'],
+        4081: ['夏目友人帳', '夏目友人帐'],
+        11771: ['黑子的籃球', '黑子的篮球', '影子籃球員'],
+        170: ['灌籃高手', '灌篮高手', '男兒當入樽'],
+        235: ['柯南', '名偵探柯南', '名侦探柯南'],
+        813: ['七龍珠', '龍珠', '龙珠z', '七龙珠'],
+        223: ['七龍珠', '龍珠', '七龙珠'],
+        103572: ['五等分', '五等分的新娘', '五等分的花嫁'],
+        132405: ['戀上換裝娃娃', '更衣人偶墜入愛河', '更衣人偶'],
+        14813: ['果青', '大春物', '果然我的青春戀愛喜劇搞錯了'],
+        4224: ['龍與虎', '龙与虎', 'toradora'],
+        98659: ['實教', '實力至上主義的教室', '欢迎来到实力至上主义的教室'],
+        140439: ['影之強者', '想要成為影之強者', '我想成为影之强者']
+      };
+
+      const S2T_MAP = {
+        '进':'進','击':'擊','灭':'滅','咒':'咒','术':'術','战':'戰','钢':'鋼','炼':'鍊',
+        '师':'師','剑':'劍','东':'東','声':'聲','运':'運','门':'門','从':'從','异':'異',
+        '盗':'盜','记':'記','链':'鏈','锯':'鋸','电':'電','谍':'諜','过':'過','莲':'蓮',
+        '罗':'羅','兰':'蘭','杀':'殺','黑':'黑','叶':'葉','灵':'靈','转':'轉','莱':'萊',
+        '档':'檔','为':'為','献':'獻','无':'無','职':'職','辉':'輝','让':'讓','头':'頭',
+        '脑':'腦','猪':'豬','学':'學','姊':'姊','与':'與','宫':'宮','独':'獨','摇':'搖',
+        '滚':'滾','药':'藥','语':'語','蓝':'藍','狱':'獄','级':'級','胆':'膽','党':'黨',
+        '兽':'獸','号':'號','宫':'宮','饭':'飯','丽':'麗','丝':'絲','边':'邊','区':'區',
+        '渊':'淵','约':'約','岛':'島','纪':'紀','队':'隊','复':'復','风':'風','银':'銀',
+        '纪':'紀','圆':'圓','险':'險','导':'導','齐':'齊','难':'難','测':'測','量':'量',
+        '物':'物','闻':'聞','帐':'帳','篮':'籃','员':'員','侦':'偵','龙':'龍','恋':'戀',
+        '装':'裝','实':'實','强':'強','馆':'館','归':'歸','来':'來','国':'國','黄':'黃'
+      };
+
+      function normalizeAnswer(raw) {
+        if (!raw) return '';
+        let s = String(raw).trim().toLowerCase();
+        // Full-width ASCII to half-width
+        s = s.replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+        // Convert common simplified chars to traditional for unified matching
+        let mapped = '';
+        for (let i = 0; i < s.length; i++) {
+          mapped += S2T_MAP[s[i]] || s[i];
+        }
+        // Strip spaces & punctuation/symbols
+        return mapped.replace(/[\s　~～\-—–_:：;；,.。!！?？'"「」『』【】\[\]()（）×·・☆★△♥♡/\&+]+/g, '');
+      }
+
+      function buildAcceptedAnswers(anime) {
+        if (!anime) return [];
+        const rawList = [
+          anime.zh,
+          anime.native,
+          anime.en,
+          anime.romaji,
+          ...(anime.synonyms || []),
+          ...(EXTRA_ALIASES_BY_ID[anime.id] || [])
+        ];
+        const set = new Set();
+        rawList.forEach((t) => {
+          if (!t || typeof t !== 'string') return;
+          const norm = normalizeAnswer(t);
+          if (norm.length >= 2) set.add(norm);
+          // Also accept main title before subtitle separators (e.g. ～, —, :, ：)
+          const head = t.split(/[～~—–:：(\[【]/)[0];
+          const normHead = normalizeAnswer(head);
+          if (normHead.length >= 2 && (/[一-鿿぀-ヿ]/.test(normHead) || normHead.length >= 4)) {
+            set.add(normHead);
+          }
+        });
+        return Array.from(set);
+      }
+
+      function isAnswerMatch(userInput, acceptedAnswers) {
+        const norm = normalizeAnswer(userInput);
+        if (!norm || norm.length < 2) return false;
+        if (acceptedAnswers.includes(norm)) return true;
+        // Forgiving substring match when input is reasonably specific (>= 3 CJK chars or >= 5 chars)
+        const hasCJK = /[一-鿿぀-ヿ]/.test(norm);
+        const minLen = hasCJK ? 3 : 5;
+        if (norm.length >= minLen) {
+          return acceptedAnswers.some((ans) => ans.includes(norm) || (ans.length >= minLen && norm.includes(ans)));
+        }
+        return false;
+      }
+
+      function buildSeededQuestions(animePool, seed, count, lang) {
+        const rng = mulberry32(hashSeed(seed));
+        const questionsRaw = [];
+
+        for (const anime of animePool) {
+          if (anime.chars.length > 0) {
+            questionsRaw.push({
+              animeId: anime.id,
+              animeTitle: getDisplayTitle(anime, lang),
+              animeSubTitle: lang === 'zh' ? (anime.native || anime.en) : anime.zh,
+              char: anime.chars[0]
+            });
+          }
+        }
+
+        const extraCandidates = [];
+        for (let tier = 1; tier <= 2; tier++) {
+          for (const anime of animePool) {
+            if (anime.chars.length > tier) {
+              extraCandidates.push({
+                animeId: anime.id,
+                animeTitle: getDisplayTitle(anime, lang),
+                animeSubTitle: lang === 'zh' ? (anime.native || anime.en) : anime.zh,
+                char: anime.chars[tier]
+              });
+            }
+          }
+        }
+
+        const shuffledExtras = seededShuffle(extraCandidates, rng);
+        const neededExtras = Math.max(0, 300 - questionsRaw.length);
+        for (let i = 0; i < Math.min(neededExtras, shuffledExtras.length); i++) {
+          questionsRaw.push(shuffledExtras[i]);
+        }
+
+        const full300 = seededShuffle(questionsRaw, rng).slice(0, 300);
+        const animeById = new Map(animePool.map((a) => [a.id, a]));
+        const allQuestions = full300.map((q, index) => {
+          const anime = animeById.get(q.animeId);
+          return {
+            index,
+            animeId: q.animeId,
+            animeTitle: q.animeTitle,
+            animeSubTitle: q.animeSubTitle,
+            charName: q.char.name,
+            charNativeName: q.char.nativeName,
+            img: q.char.img,
+            acceptedAnswers: buildAcceptedAnswers(anime)
+          };
+        });
+
+        return allQuestions.slice(0, Math.min(count, allQuestions.length));
+      }
+
+      // ============================================================
+      // 5. APPLICATION STATE & REAL-TIME 1-5 PLAYER ROOM SYNC
+      //    Supports PeerJS WebRTC (cross-device) + BroadcastChannel (multi-tab)
+      // ============================================================
+      const state = {
+        myId: randomId('u'),
+        myName: '房主玩家',
+        role: 'host', // 'host' | 'guest'
+        roomId: generateRandomSeed(),
+        count: 300,
+        lang: 'zh',
+        revealMs: 2200,
+        phase: 'lobby', // 'lobby' | 'loading' | 'question' | 'reveal' | 'finished'
+
+        players: [],
+        animePool: null,
+        questions: [],
+        currentQ: null,
+        currentIdx: 0,
+        totalQuestions: 300,
+
+        qStartTime: 0,
+        qDeadlineLocal: 0,
+        countdownTimer: null,
+        revealTimer: null,
+        botTimers: [],
+        lastTickSec: -1,
+        myAnsweredThisQ: false,
+        myChosenIdx: -1,
+        roundSeed: '',
+        isPaused: false,
+        pausedRemainingMs: QUESTION_DURATION_MS,
+        activeVote: null, // { type: 'pause'|'resume', initiatorId, initiatorName, approvals: [] }
+        winByDefaultName: null,
+
+        history: [], // { qIndex, animeTitle, charName, img, winnerName, elapsedSec, gained }
+        reviewFilter: 'missed',
+
+        // Networking
+        peer: null,
+        peerReady: false,
+        hostConn: null, // for guest
+        guestConns: new Map(), // playerId -> DataConnection (for host)
+        bc: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg, tone = 'info') {
+        const container = $('toastContainer');
+        const el = document.createElement('div');
+        const styles = {
+          info: 'border-indigo-400/50 bg-slate-900/95 text-indigo-100',
+          success: 'border-emerald-400/50 bg-emerald-950/95 text-emerald-100',
+          warn: 'border-amber-400/50 bg-amber-950/95 text-amber-100',
+          error: 'border-rose-400/50 bg-rose-950/95 text-rose-100'
+        };
+        el.className = `pointer-events-auto rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md animate-pop ${styles[tone] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2500);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setNetBadge(mode, text) {
+        const dot = $('netDot');
+        $('netStatusText').textContent = text;
+        if (mode === 'online') {
+          dot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+        } else if (mode === 'local') {
+          dot.className = 'h-2 w-2 rounded-full bg-cyan-400';
+        } else if (mode === 'connecting') {
+          dot.className = 'h-2 w-2 rounded-full bg-amber-400 animate-pulse';
+        } else {
+          dot.className = 'h-2 w-2 rounded-full bg-rose-400';
+        }
+      }
+
+      function roomPeerId(roomId) {
+        const clean = String(roomId || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        return `aqz5p-${clean}`;
+      }
+
+      function teardownNetworking() {
+        if (state.bc) {
+          try { state.bc.close(); } catch (e) {}
+          state.bc = null;
+        }
+        if (state.hostConn) {
+          try { state.hostConn.close(); } catch (e) {}
+          state.hostConn = null;
+        }
+        state.guestConns.forEach((c) => { try { c.close(); } catch (e) {} });
+        state.guestConns.clear();
+        if (state.peer) {
+          try { state.peer.destroy(); } catch (e) {}
+          state.peer = null;
+        }
+        state.peerReady = false;
+      }
+
+      function sendToAllGuests(packet) {
+        state.guestConns.forEach((conn) => {
+          if (conn && conn.open) {
+            try { conn.send(packet); } catch (e) {}
+          }
+        });
+        if (state.bc) {
+          try { state.bc.postMessage({ ...packet, _from: state.myId }); } catch (e) {}
+        }
+      }
+
+      function sendToHost(packet) {
+        let sent = false;
+        if (state.hostConn && state.hostConn.open) {
+          try { state.hostConn.send(packet); sent = true; } catch (e) {}
+        }
+        if (state.bc) {
+          try { state.bc.postMessage({ ...packet, _from: state.myId }); sent = true; } catch (e) {}
+        }
+        return sent;
+      }
+
+      function createPlayerObj(id, name, idx, opts = {}) {
+        return {
+          id,
+          name: (name || `玩家 ${idx + 1}`).slice(0, 14),
+          color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+          isHost: !!opts.isHost,
+          isBot: !!opts.isBot,
+          score: 0,
+          correctCount: 0,
+          totalCorrectTimeMs: 0,
+          status: 'idle', // 'idle' | 'thinking' | 'wrong' | 'winner' | 'left'
+          leftEarly: false,
+          lastGained: 0
+        };
+      }
+
+      function initHostRoom(roomId) {
+        teardownNetworking();
+        clearAllGameTimers();
+
+        state.role = 'host';
+        state.roomId = roomId || generateRandomSeed();
+        state.phase = 'lobby';
+        state.players = [
+          createPlayerObj(state.myId, state.myName || '房主玩家', 0, { isHost: true })
+        ];
+
+        // 1. Setup BroadcastChannel (instant multi-tab sync)
+        if (typeof BroadcastChannel !== 'undefined') {
+          try {
+            state.bc = new BroadcastChannel(`anime-quiz-live-${state.roomId}`);
+            state.bc.onmessage = (ev) => {
+              const msg = ev.data;
+              if (!msg || msg._from === state.myId) return;
+              handleHostIncomingMessage(msg, null);
+            };
+          } catch (e) {}
+        }
+
+        // 2. Setup PeerJS (cross-device P2P sync)
+        setNetBadge('connecting', '建立連線房間中...');
+        if (typeof window.Peer === 'function') {
+          try {
+            const peer = new window.Peer(roomPeerId(state.roomId));
+            state.peer = peer;
+
+            peer.on('open', () => {
+              state.peerReady = true;
+              setNetBadge('online', `線上同步已就緒 (${state.roomId})`);
+            });
+
+            peer.on('connection', (conn) => {
+              conn.on('data', (msg) => {
+                handleHostIncomingMessage(msg, conn);
+              });
+              conn.on('close', () => {
+                for (const [pid, c] of state.guestConns.entries()) {
+                  if (c === conn) {
+                    state.guestConns.delete(pid);
+                    removePlayerById(pid);
+                    break;
+                  }
+                }
+              });
+            });
+
+            peer.on('error', () => {
+              setNetBadge('local', '本機 / 同瀏覽器同步就緒');
+            });
+          } catch (e) {
+            setNetBadge('local', '本機 / 同瀏覽器同步就緒');
+          }
+        } else {
+          setNetBadge('local', '本機 / 同瀏覽器同步就緒');
+        }
+
+        syncLobbyUI();
+        switchView('lobbyView');
+      }
+
+      function joinGuestRoom(roomId) {
+        const cleanRoom = String(roomId || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (!cleanRoom) {
+          showToast('請輸入有效的房間代碼或連結', 'warn');
+          return;
+        }
+
+        teardownNetworking();
+        clearAllGameTimers();
+
+        state.role = 'guest';
+        state.roomId = cleanRoom;
+        state.phase = 'lobby';
+        state.players = [];
+
+        setNetBadge('connecting', `連線至房間 ${cleanRoom}...`);
+
+        let joinedViaAny = false;
+        const sendJoinPacket = () => {
+          sendToHost({
+            type: 'JOIN_REQ',
+            playerId: state.myId,
+            name: state.myName || '挑戰者'
+          });
+        };
+
+        // 1. BroadcastChannel (same browser multi-tab)
+        if (typeof BroadcastChannel !== 'undefined') {
+          try {
+            state.bc = new BroadcastChannel(`anime-quiz-live-${cleanRoom}`);
+            state.bc.onmessage = (ev) => {
+              const msg = ev.data;
+              if (!msg || msg._from === state.myId) return;
+              joinedViaAny = true;
+              handleGuestIncomingMessage(msg);
+            };
+            setTimeout(sendJoinPacket, 150);
+          } catch (e) {}
+        }
+
+        // 2. PeerJS (cross-device)
+        if (typeof window.Peer === 'function') {
+          try {
+            const peer = new window.Peer();
+            state.peer = peer;
+
+            peer.on('open', () => {
+              const conn = peer.connect(roomPeerId(cleanRoom), { reliable: true });
+              state.hostConn = conn;
+              conn.on('open', () => {
+                state.peerReady = true;
+                setNetBadge('online', `已連線房間 ${cleanRoom}`);
+                sendJoinPacket();
+              });
+              conn.on('data', (msg) => {
+                joinedViaAny = true;
+                handleGuestIncomingMessage(msg);
+              });
+              conn.on('close', () => {
+                showToast('與房主連線中斷', 'warn');
+                setNetBadge('error', '連線已中斷');
+              });
+              conn.on('error', () => {
+                if (!joinedViaAny) {
+                  setNetBadge('error', '找不到該房間，請確認房主已開啟');
+                }
+              });
+            });
+
+            peer.on('error', () => {
+              if (!joinedViaAny) {
+                setNetBadge('local', `等待房間 ${cleanRoom} 回應...`);
+              }
+            });
+          } catch (e) {
+            if (!joinedViaAny) setNetBadge('local', `等待房間 ${cleanRoom} 回應...`);
+          }
+        }
+
+        syncLobbyUI();
+        switchView('lobbyView');
+        showToast(`正在加入房間 ${cleanRoom}...`, 'info');
+      }
+
+      // ---- Host message handler ----
+      function handleHostIncomingMessage(msg, conn) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'JOIN_REQ') {
+          const pid = msg.playerId;
+          if (!pid) return;
+
+          if (state.phase !== 'lobby') {
+            const rej = { type: 'JOIN_REJECTED', targetId: pid, reason: '該房間遊戲已經開始囉！' };
+            if (conn && conn.open) try { conn.send(rej); } catch (e) {}
+            if (state.bc) try { state.bc.postMessage({ ...rej, _from: state.myId }); } catch (e) {}
+            return;
+          }
+
+          let existing = state.players.find((p) => p.id === pid);
+          if (!existing) {
+            if (state.players.length >= MAX_PLAYERS) {
+              const rej = { type: 'JOIN_REJECTED', targetId: pid, reason: `房間已滿（上限 ${MAX_PLAYERS} 人）` };
+              if (conn && conn.open) try { conn.send(rej); } catch (e) {}
+              if (state.bc) try { state.bc.postMessage({ ...rej, _from: state.myId }); } catch (e) {}
+              return;
+            }
+            existing = createPlayerObj(pid, msg.name || `玩家 ${state.players.length + 1}`, state.players.length);
+            state.players.push(existing);
+            showToast(`${existing.name} 加入了房間！(${state.players.length}/${MAX_PLAYERS})`, 'success');
+          } else {
+            existing.name = (msg.name || existing.name).slice(0, 14);
+          }
+
+          if (conn) state.guestConns.set(pid, conn);
+          broadcastRoomState();
+          syncLobbyUI();
+        } else if (msg.type === 'UPDATE_NAME') {
+          const p = state.players.find((x) => x.id === msg.playerId);
+          if (p && msg.name) {
+            p.name = String(msg.name).trim().slice(0, 14) || p.name;
+            broadcastRoomState();
+            syncLobbyUI();
+          }
+        } else if (msg.type === 'ANSWER') {
+          hostProcessAnswer(msg.playerId, msg.qIndex, msg.text, !!msg.skipped);
+        } else if (msg.type === 'EARLY_LEAVE') {
+          hostHandleEarlyLeave(msg.playerId);
+        } else if (msg.type === 'VOTE_START') {
+          hostStartVote(msg.voteType, msg.playerId);
+        } else if (msg.type === 'VOTE_CAST') {
+          hostCastVote(msg.playerId, !!msg.approve);
+        }
+      }
+
+      function broadcastRoomState() {
+        if (state.role !== 'host') return;
+        sendToAllGuests({
+          type: 'ROOM_STATE',
+          roomId: state.roomId,
+          count: state.count,
+          lang: state.lang,
+          revealMs: state.revealMs,
+          phase: state.phase,
+          players: state.players
+        });
+      }
+
+      function removePlayerById(pid) {
+        if (state.role !== 'host') return;
+        const idx = state.players.findIndex((p) => p.id === pid);
+        if (idx === -1 || state.players[idx].isHost) return;
+        const removed = state.players.splice(idx, 1)[0];
+        if (state.guestConns.has(pid)) {
+          try { state.guestConns.get(pid).close(); } catch (e) {}
+          state.guestConns.delete(pid);
+        }
+        showToast(`${removed.name} 已離開房間`, 'info');
+        broadcastRoomState();
+        if (state.phase === 'lobby') {
+          syncLobbyUI();
+        } else if (state.phase === 'question') {
+          renderLivePlayersStrip();
+          checkIfAllAnsweredWrong();
+        }
+      }
+
+      // ---- Guest message handler ----
+      function handleGuestIncomingMessage(msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'JOIN_REJECTED') {
+          if (msg.targetId && msg.targetId !== state.myId) return;
+          showToast(msg.reason || '無法加入房間', 'error');
+          initHostRoom(generateRandomSeed());
+          return;
+        }
+
+        if (msg.type === 'ROOM_STATE') {
+          state.roomId = msg.roomId || state.roomId;
+          state.count = msg.count || 300;
+          state.lang = msg.lang || 'zh';
+          state.revealMs = msg.revealMs || 2200;
+          state.players = msg.players || [];
+          state.phase = msg.phase || 'lobby';
+          setNetBadge(state.peerReady ? 'online' : 'local', `已連線房間 ${state.roomId} (${state.players.length}/${MAX_PLAYERS})`);
+          if (state.phase === 'lobby') {
+            syncLobbyUI();
+            switchView('lobbyView');
+          } else if (state.phase === 'loading') {
+            switchView('loadingView');
+            $('loadingTitle').textContent = '房主正在準備 200 部動漫題庫...';
+            $('loadingStepText').textContent = '準備完成後全員將同步進入第 1 題！';
+            $('loadingBar').style.width = '55%';
+            $('loadingPercent').textContent = '同步中';
+          }
+        } else if (msg.type === 'QUESTION_START') {
+          state.phase = 'question';
+          state.currentIdx = msg.qIndex;
+          state.totalQuestions = msg.total;
+          state.currentQ = msg.q;
+          state.players = msg.players || [];
+          state.myAnsweredThisQ = false;
+          state.myChosenIdx = -1;
+          switchView('gameView');
+          renderQuestionScreen(msg.q, msg.remainingMs || QUESTION_DURATION_MS);
+        } else if (msg.type === 'PLAYER_WRONG') {
+          state.players = msg.players || state.players;
+          renderLivePlayersStrip();
+        } else if (msg.type === 'QUESTION_REVEAL') {
+          state.phase = 'reveal';
+          state.players = msg.players || state.players;
+          stopCountdownTimer();
+          applyRevealUI(msg);
+        } else if (msg.type === 'PLAYER_LEFT') {
+          state.players = msg.players || state.players;
+          renderLivePlayersStrip();
+          if (msg.leftName) showToast(`${msg.leftName} 已提前結束這輪，分數已定格`, 'warn');
+        } else if (msg.type === 'VOTE_UPDATE') {
+          state.activeVote = msg.activeVote || null;
+          if (msg.toastMsg) showToast(msg.toastMsg, msg.toastTone || 'info');
+          renderPauseAndVoteUI();
+        } else if (msg.type === 'PAUSE_STATE') {
+          state.isPaused = !!msg.isPaused;
+          state.activeVote = null;
+          state.pausedRemainingMs = msg.remainingMs || state.pausedRemainingMs;
+          if (state.isPaused) {
+            stopCountdownTimer();
+            $('answerInput').disabled = true;
+            $('submitAnswerBtn').disabled = true;
+            $('skipAnswerBtn').disabled = true;
+            showToast('⏸ 全員同意！遊戲已暫停', 'info');
+          } else {
+            showToast('▶ 全員同意！遊戲恢復進行', 'success');
+            if (state.phase === 'question' && !state.myAnsweredThisQ) {
+              $('answerInput').disabled = false;
+              $('submitAnswerBtn').disabled = false;
+              $('skipAnswerBtn').disabled = false;
+              $('answerInput').focus();
+            }
+            resumeCountdownClock(state.pausedRemainingMs);
+          }
+          renderPauseAndVoteUI();
+        } else if (msg.type === 'GAME_FINISHED') {
+          state.phase = 'finished';
+          state.isPaused = false;
+          state.activeVote = null;
+          state.players = msg.players || state.players;
+          state.history = msg.history || [];
+          state.totalQuestions = msg.totalQuestions || state.count;
+          state.winByDefaultName = msg.winByDefaultName || null;
+          stopCountdownTimer();
+          renderFinalResults();
+        }
+      }
+
+      // ============================================================
+      // 6. LOCAL HISTORY LEADERBOARD
+      // ============================================================
+      function getLeaderboards() {
+        try { return JSON.parse(localStorage.getItem(LB_KEY) || '{}') || {}; } catch (e) { return {}; }
+      }
+
+      function saveWinnerToHistory(sortedPlayers) {
+        if (!sortedPlayers.length) return;
+        try {
+          const all = getLeaderboards();
+          const key = `${state.roomId}_${state.count}`;
+          const list = Array.isArray(all[key]) ? all[key] : [];
+          const top = sortedPlayers[0];
+          const avg = top.correctCount > 0 ? +(top.totalCorrectTimeMs / 1000 / top.correctCount).toFixed(2) : 0;
+          list.unshift({
+            winner: top.name,
+            score: top.score,
+            playersCount: sortedPlayers.length,
+            correctCount: top.correctCount,
+            avgSec: avg,
+            ts: Date.now()
+          });
+          all[key] = list.slice(0, 6);
+          localStorage.setItem(LB_KEY, JSON.stringify(all));
+        } catch (e) {}
+      }
+
+      function renderLobbyLeaderboard() {
+        const card = $('lobbyLeaderboardCard');
+        const listEl = $('lobbyLeaderboardList');
+        const all = getLeaderboards();
+        const key = `${state.roomId}_${state.count}`;
+        const entries = all[key] || [];
+        if (!entries.length) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+        $('lbSeedLabel').textContent = `${state.roomId} · ${state.count}題`;
+        listEl.innerHTML = '';
+        entries.forEach((entry, i) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between rounded-xl bg-slate-900/70 border border-slate-800 px-3.5 py-2 text-xs sm:text-sm';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold text-amber-300">👑</span>
+              <span class="font-bold text-white truncate"></span>
+              <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">${entry.playersCount}人局</span>
+            </div>
+            <div class="flex items-center gap-3 font-mono shrink-0">
+              <span class="text-indigo-300 font-extrabold">${entry.score.toLocaleString()} 分</span>
+              <span class="text-emerald-400">搶答 ${entry.correctCount} 題</span>
+            </div>
+          `;
+          row.querySelector('.truncate').textContent = entry.winner;
+          listEl.appendChild(row);
+        });
+      }
+
+      // ============================================================
+      // 7. LOBBY UI & SEAT RENDERING
+      // ============================================================
+      function switchView(viewId) {
+        ['lobbyView', 'loadingView', 'gameView', 'resultView'].forEach((id) => {
+          $(id).classList.toggle('hidden', id !== viewId);
+        });
+      }
+
+      function updatePoolBadge(ready, count = 200) {
+        const dot = $('poolDot');
+        const text = $('poolStatusText');
+        if (ready) {
+          dot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+          text.textContent = `題庫就緒 (${count} 部)`;
+        } else {
+          dot.className = 'h-2 w-2 rounded-full bg-slate-500';
+          text.textContent = '題庫待命';
+        }
+      }
+
+      function renderLobbySeats() {
+        const container = $('lobbySeatsList');
+        container.innerHTML = '';
+        $('seatCountPill').textContent = `${state.players.length} / ${MAX_PLAYERS}`;
+
+        for (let i = 0; i < MAX_PLAYERS; i++) {
+          const p = state.players[i];
+          const row = document.createElement('div');
+          if (p) {
+            row.className = 'flex items-center justify-between rounded-xl border border-slate-700/80 bg-slate-900/85 px-3 py-2';
+            const left = document.createElement('div');
+            left.className = 'flex items-center gap-2.5 min-w-0';
+
+            const avatar = document.createElement('span');
+            avatar.className = 'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black text-slate-950';
+            avatar.style.backgroundColor = p.color;
+            avatar.textContent = `P${i + 1}`;
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'text-xs sm:text-sm font-bold text-white truncate';
+            nameSpan.textContent = p.name;
+
+            left.appendChild(avatar);
+            left.appendChild(nameSpan);
+
+            if (p.isHost) {
+              const tag = document.createElement('span');
+              tag.className = 'rounded-md bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 shrink-0';
+              tag.textContent = '房主';
+              left.appendChild(tag);
+            }
+            if (p.id === state.myId) {
+              const meTag = document.createElement('span');
+              meTag.className = 'rounded-md bg-indigo-500/25 px-1.5 py-0.5 text-[10px] font-bold text-indigo-200 shrink-0';
+              meTag.textContent = '你';
+              left.appendChild(meTag);
+            }
+            if (p.isBot) {
+              const botTag = document.createElement('span');
+              botTag.className = 'rounded-md bg-pink-500/20 px-1.5 py-0.5 text-[10px] font-bold text-pink-300 shrink-0';
+              botTag.textContent = '模擬對手';
+              left.appendChild(botTag);
+            }
+
+            row.appendChild(left);
+
+            if (state.role === 'host' && !p.isHost) {
+              const kickBtn = document.createElement('button');
+              kickBtn.type = 'button';
+              kickBtn.className = 'rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-rose-500/20 hover:text-rose-300 transition-colors';
+              kickBtn.textContent = '移除';
+              kickBtn.addEventListener('click', () => removePlayerById(p.id));
+              row.appendChild(kickBtn);
+            } else {
+              const readyTag = document.createElement('span');
+              readyTag.className = 'text-[11px] font-semibold text-emerald-400 shrink-0';
+              readyTag.textContent = '● 已就緒';
+              row.appendChild(readyTag);
+            }
+          } else {
+            row.className = 'flex items-center justify-between rounded-xl border border-dashed border-slate-700/70 bg-slate-950/40 px-3 py-2 text-xs text-slate-500';
+            row.innerHTML = `<span>席位 P${i + 1} · 等待好友透過連結加入...</span><span class="font-mono text-[10px]">空位</span>`;
+          }
+          container.appendChild(row);
+        }
+
+        const addBotBtn = $('addBotBtn');
+        addBotBtn.classList.toggle('hidden', state.role !== 'host' || state.players.length >= MAX_PLAYERS);
+      }
+
+      function syncLobbyUI() {
+        const isHost = state.role === 'host';
+        $('roomCodeDisplay').textContent = state.roomId;
+        $('startCountLabel').textContent = `${state.count} 題`;
+        $('guestBanner').classList.toggle('hidden', isHost);
+
+        if (isHost) {
+          $('startGameBtn').disabled = false;
+          $('startBtnText').textContent = state.players.length > 1
+            ? `🚀 ${state.players.length} 人同步開始`
+            : '🚀 1 人立即開始';
+        } else {
+          $('startGameBtn').disabled = true;
+          $('startBtnText').textContent = '⏳ 等待房主開始...';
+          $('guestBannerTitle').textContent = `已加入同步房間 ${state.roomId}`;
+        }
+
+        $('randomSeedBtn').classList.toggle('hidden', !isHost);
+
+        document.querySelectorAll('#countGroup .seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.count) === state.count);
+          btn.disabled = !isHost;
+        });
+        document.querySelectorAll('#langGroup .seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === state.lang);
+          btn.disabled = !isHost;
+        });
+        document.querySelectorAll('#paceGroup .seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.pace) === state.revealMs);
+          btn.disabled = !isHost;
+        });
+
+        renderLobbySeats();
+        renderLobbyLeaderboard();
+      }
+
+      // ============================================================
+      // 8. SYNCHRONIZED 20-SECOND BUZZER GAMEPLAY ENGINE
+      // ============================================================
+      function stopCountdownTimer() {
+        if (state.countdownTimer) {
+          clearInterval(state.countdownTimer);
+          state.countdownTimer = null;
+        }
+      }
+
+      function clearAllGameTimers() {
+        stopCountdownTimer();
+        if (state.revealTimer) {
+          clearTimeout(state.revealTimer);
+          state.revealTimer = null;
+        }
+        state.botTimers.forEach((t) => clearTimeout(t));
+        state.botTimers = [];
+      }
+
+      function preloadUpcomingImages(startIdx) {
+        for (let i = startIdx + 1; i <= startIdx + 3 && i < state.questions.length; i++) {
+          const img = new Image();
+          img.src = state.questions[i].img;
+        }
+      }
+
+      async function hostStartGame() {
+        if (state.role !== 'host') return;
+        SoundFX.ensureCtx();
+        clearAllGameTimers();
+
+        // Update host name from input
+        const hostName = $('playerNameInput').value.trim() || '房主玩家';
+        state.myName = hostName;
+        if (state.players[0]) state.players[0].name = hostName;
+
+        // ALWAYS fetch fresh Japanese anime pool on every new round (solo or multiplayer)
+        state.animePool = null;
+        state.phase = 'loading';
+        state.isPaused = false;
+        state.activeVote = null;
+        state.winByDefaultName = null;
+        broadcastRoomState();
+        switchView('loadingView');
+        $('loadingErrorBox').classList.add('hidden');
+        $('loadingTitle').textContent = '正在重新抓取 200 部日本動漫新題目...';
+        $('loadingBar').style.width = '10%';
+        $('loadingPercent').textContent = '10%';
+        $('loadingStepText').textContent = '正在連線至 AniList 取得最新日本動漫題庫...';
+
+        try {
+          state.animePool = await fetchFreshAnimePool((pct, msg) => {
+            $('loadingBar').style.width = `${pct}%`;
+            $('loadingPercent').textContent = `${pct}%`;
+            $('loadingStepText').textContent = msg;
+          });
+          updatePoolBadge(true, state.animePool.length);
+        } catch (err) {
+          state.phase = 'lobby';
+          broadcastRoomState();
+          $('loadingErrorBox').classList.remove('hidden');
+          $('loadingErrorText').textContent = (err && err.message) || '連線失敗，請檢查網路狀態後重試。';
+          return;
+        }
+
+        // Generate a brand-new round seed every single round so questions & order are always new
+        state.roundSeed = `${state.roomId}-${Date.now()}-${Math.floor(Math.random() * 99999)}`;
+        state.questions = buildSeededQuestions(state.animePool, state.roundSeed, state.count, state.lang);
+        state.totalQuestions = state.questions.length;
+        state.currentIdx = 0;
+        state.history = [];
+
+        // Reset all players' scores and active status
+        state.players.forEach((p) => {
+          p.score = 0;
+          p.correctCount = 0;
+          p.totalCorrectTimeMs = 0;
+          p.status = 'thinking';
+          p.leftEarly = false;
+          p.lastGained = 0;
+        });
+
+        hostStartQuestion(0);
+      }
+
+      function hostStartQuestion(idx) {
+        clearAllGameTimers();
+        if (idx >= state.questions.length) {
+          hostFinishGame();
+          return;
+        }
+
+        state.phase = 'question';
+        state.currentIdx = idx;
+        state.currentQ = state.questions[idx];
+        state.myAnsweredThisQ = false;
+        state.myChosenIdx = -1;
+        state.qStartTime = performance.now();
+
+        state.isPaused = false;
+        state.activeVote = null;
+        state.players.forEach((p) => {
+          p.status = p.leftEarly ? 'left' : 'thinking';
+          p.lastGained = 0;
+        });
+
+        // Broadcast exact question & 20s countdown to all guests
+        sendToAllGuests({
+          type: 'QUESTION_START',
+          qIndex: idx,
+          total: state.totalQuestions,
+          q: state.currentQ,
+          remainingMs: QUESTION_DURATION_MS,
+          players: state.players
+        });
+
+        switchView('gameView');
+        renderQuestionScreen(state.currentQ, QUESTION_DURATION_MS);
+        preloadUpcomingImages(idx);
+
+        // Schedule any simulated test bots
+        scheduleBotsForQuestion(idx, state.currentQ);
+      }
+
+      function scheduleBotsForQuestion(qIdx, q) {
+        state.players.forEach((p) => {
+          if (!p.isBot || p.leftEarly || p.status !== 'thinking') return;
+          const thinkMs = 4000 + Math.random() * 24000; // 4s - 28s
+          const willBeCorrect = Math.random() < 0.55;
+          const botText = willBeCorrect ? q.animeTitle : '（猜錯）';
+
+          const timer = setTimeout(() => {
+            if (state.phase === 'question' && !state.isPaused && state.currentIdx === qIdx && !p.leftEarly) {
+              hostProcessAnswer(p.id, qIdx, botText, !willBeCorrect);
+            }
+          }, thinkMs);
+          state.botTimers.push(timer);
+        });
+      }
+
+      function calcBuzzerPoints() {
+        return 1; // 答對一題給 1 分，答錯不扣分
+      }
+
+      function hostProcessAnswer(playerId, qIndex, rawText, skipped = false) {
+        if (state.role !== 'host') return;
+        if (state.phase !== 'question' || state.isPaused || qIndex !== state.currentIdx) return;
+
+        const player = state.players.find((p) => p.id === playerId);
+        if (!player || player.leftEarly || player.status !== 'thinking') return;
+
+        const q = state.currentQ;
+        if (!q) return;
+
+        const elapsedMs = Math.max(100, performance.now() - state.qStartTime);
+        const elapsedSec = Math.min(40, elapsedMs / 1000);
+        const matched = !skipped && isAnswerMatch(rawText, q.acceptedAnswers || []);
+
+        if (matched) {
+          // FIRST PLAYER TO ANSWER CORRECTLY TAKES +1 POINT!
+          const gained = calcBuzzerPoints();
+          player.score += gained;
+          player.correctCount += 1;
+          player.totalCorrectTimeMs += elapsedSec * 1000;
+          player.status = 'winner';
+          player.lastGained = gained;
+
+          hostRevealQuestion({
+            outcome: 'winner',
+            winnerId: player.id,
+            winnerName: player.name,
+            gained,
+            elapsedSec: +elapsedSec.toFixed(2)
+          });
+        } else {
+          // Wrong answer: lock only this player; if ALL players answered wrong, reveal immediately!
+          player.status = 'wrong';
+          player.lastGained = 0;
+
+          const allDone = checkIfAllAnsweredWrong();
+          if (!allDone) {
+            renderLivePlayersStrip();
+            sendToAllGuests({
+              type: 'PLAYER_WRONG',
+              playerId: player.id,
+              players: state.players
+            });
+          }
+        }
+      }
+
+      function checkIfAllAnsweredWrong() {
+        if (state.role !== 'host' || state.phase !== 'question' || state.isPaused) return false;
+        const anyStillThinking = state.players.some((p) => !p.leftEarly && p.status === 'thinking');
+        if (!anyStillThinking) {
+          hostRevealQuestion({
+            outcome: 'all_wrong',
+            winnerId: null,
+            winnerName: null,
+            gained: 0,
+            elapsedSec: +Math.min(40, (performance.now() - state.qStartTime) / 1000).toFixed(2)
+          });
+          return true;
+        }
+        return false;
+      }
+
+      function hostRevealQuestion(info) {
+        if (state.role !== 'host' || state.phase !== 'question') return;
+        clearAllGameTimers();
+        state.phase = 'reveal';
+
+        const q = state.currentQ;
+        state.history.push({
+          qIndex: q.index,
+          animeTitle: q.animeTitle,
+          charName: q.charName,
+          img: q.img,
+          outcome: info.outcome,
+          winnerName: info.winnerName,
+          elapsedSec: info.elapsedSec,
+          gained: info.gained
+        });
+
+        const payload = {
+          type: 'QUESTION_REVEAL',
+          outcome: info.outcome,
+          winnerId: info.winnerId,
+          winnerName: info.winnerName,
+          gained: info.gained,
+          elapsedSec: info.elapsedSec,
+          correctTitle: q.animeTitle,
+          charName: q.charName,
+          charNativeName: q.charNativeName,
+          players: state.players,
+          revealMs: state.revealMs
+        };
+
+        sendToAllGuests(payload);
+        applyRevealUI(payload);
+
+        state.revealTimer = setTimeout(() => {
+          hostStartQuestion(state.currentIdx + 1);
+        }, state.revealMs);
+      }
+
+      function hostFinishGame(winByDefaultName = null) {
+        if (state.role !== 'host') return;
+        clearAllGameTimers();
+        state.phase = 'finished';
+        state.isPaused = false;
+        state.activeVote = null;
+        state.winByDefaultName = winByDefaultName;
+
+        sendToAllGuests({
+          type: 'GAME_FINISHED',
+          players: state.players,
+          history: state.history,
+          totalQuestions: state.totalQuestions,
+          winByDefaultName
+        });
+
+        // Only show results to host if host did not already leave early to lobby
+        const hostPlayer = state.players.find((p) => p.id === state.myId);
+        if (!hostPlayer || !hostPlayer.leftEarly) {
+          renderFinalResults();
+        }
+      }
+
+      function getActivePlayers() {
+        return state.players.filter((p) => !p.leftEarly);
+      }
+
+      function hostHandleEarlyLeave(playerId) {
+        if (state.role !== 'host') return;
+        if (state.phase !== 'question' && state.phase !== 'reveal') return;
+
+        const p = state.players.find((x) => x.id === playerId);
+        if (!p || p.leftEarly) return;
+
+        // Freeze this player's score for the round
+        p.leftEarly = true;
+        p.status = 'left';
+
+        const active = getActivePlayers();
+
+        // If this was a multiplayer match (>1 player) and only 1 active player remains -> that player WINS!
+        if (state.players.length > 1 && active.length === 1) {
+          const winner = active[0];
+          hostFinishGame(winner.name);
+          return;
+        }
+
+        // If 0 active players remain (e.g. solo player left early)
+        if (active.length === 0) {
+          clearAllGameTimers();
+          state.phase = 'lobby';
+          state.isPaused = false;
+          state.activeVote = null;
+          broadcastRoomState();
+          return;
+        }
+
+        sendToAllGuests({
+          type: 'PLAYER_LEFT',
+          playerId,
+          leftName: p.name,
+          players: state.players
+        });
+
+        // Re-check any active vote after someone leaves
+        if (state.activeVote) {
+          hostEvaluateVote();
+        }
+
+        const hostPlayer = state.players.find((x) => x.id === state.myId);
+        if (hostPlayer && !hostPlayer.leftEarly) {
+          renderLivePlayersStrip();
+          showToast(`${p.name} 已提前結束這輪，分數定格在 ${p.score} 分`, 'warn');
+        }
+
+        // If remaining active players all answered wrong, reveal immediately
+        if (state.phase === 'question' && !state.isPaused) {
+          checkIfAllAnsweredWrong();
+        }
+      }
+
+      function hostStartVote(voteType, initiatorId) {
+        if (state.role !== 'host') return;
+        if (state.players.length <= 1) return;
+        if (voteType === 'pause' && (state.phase !== 'question' || state.isPaused)) return;
+        if (voteType === 'resume' && !state.isPaused) return;
+        if (state.activeVote) return;
+
+        const initiator = state.players.find((p) => p.id === initiatorId && !p.leftEarly);
+        if (!initiator) return;
+
+        state.activeVote = {
+          type: voteType,
+          initiatorId: initiator.id,
+          initiatorName: initiator.name,
+          approvals: [initiator.id]
+        };
+
+        const msg = voteType === 'pause'
+          ? `${initiator.name} 發起暫停投票，需全員同意`
+          : `${initiator.name} 申請結束暫停，需全員同意`;
+
+        sendToAllGuests({ type: 'VOTE_UPDATE', activeVote: state.activeVote, toastMsg: msg, toastTone: 'info' });
+        showToast(msg, 'info');
+        renderPauseAndVoteUI();
+
+        // Simulated test bots automatically agree after 0.8s so solo users can test unanimous pause/resume
+        getActivePlayers().forEach((bp) => {
+          if (bp.isBot) {
+            setTimeout(() => {
+              if (state.activeVote && state.activeVote.type === voteType) {
+                hostCastVote(bp.id, true);
+              }
+            }, 800);
+          }
+        });
+
+        hostEvaluateVote();
+      }
+
+      function hostCastVote(playerId, approve) {
+        if (state.role !== 'host' || !state.activeVote) return;
+        const p = state.players.find((x) => x.id === playerId && !x.leftEarly);
+        if (!p) return;
+
+        if (!approve) {
+          const actionText = state.activeVote.type === 'pause' ? '暫停' : '恢復遊戲';
+          state.activeVote = null;
+          const msg = `${p.name} 不同意${actionText}`;
+          sendToAllGuests({ type: 'VOTE_UPDATE', activeVote: null, toastMsg: msg, toastTone: 'warn' });
+          showToast(msg, 'warn');
+          renderPauseAndVoteUI();
+          return;
+        }
+
+        if (!state.activeVote.approvals.includes(p.id)) {
+          state.activeVote.approvals.push(p.id);
+        }
+
+        sendToAllGuests({ type: 'VOTE_UPDATE', activeVote: state.activeVote });
+        renderPauseAndVoteUI();
+        hostEvaluateVote();
+      }
+
+      function hostEvaluateVote() {
+        if (state.role !== 'host' || !state.activeVote) return;
+        const active = getActivePlayers();
+        const allAgreed = active.length > 0 && active.every((p) => state.activeVote.approvals.includes(p.id));
+        if (!allAgreed) return;
+
+        const vType = state.activeVote.type;
+        state.activeVote = null;
+
+        if (vType === 'pause') {
+          state.isPaused = true;
+          state.pausedRemainingMs = Math.max(1000, state.qDeadlineLocal - performance.now());
+          stopCountdownTimer();
+          state.botTimers.forEach((t) => clearTimeout(t));
+          state.botTimers = [];
+
+          $('answerInput').disabled = true;
+          $('submitAnswerBtn').disabled = true;
+          $('skipAnswerBtn').disabled = true;
+
+          sendToAllGuests({ type: 'PAUSE_STATE', isPaused: true, remainingMs: state.pausedRemainingMs });
+          showToast('⏸ 全員同意！遊戲已暫停', 'info');
+          renderPauseAndVoteUI();
+        } else if (vType === 'resume') {
+          state.isPaused = false;
+          // Shift qStartTime so elapsed calculation stays accurate
+          const elapsedSoFar = QUESTION_DURATION_MS - state.pausedRemainingMs;
+          state.qStartTime = performance.now() - elapsedSoFar;
+
+          if (state.phase === 'question' && !state.myAnsweredThisQ) {
+            $('answerInput').disabled = false;
+            $('submitAnswerBtn').disabled = false;
+            $('skipAnswerBtn').disabled = false;
+            $('answerInput').focus();
+          }
+
+          sendToAllGuests({ type: 'PAUSE_STATE', isPaused: false, remainingMs: state.pausedRemainingMs });
+          showToast('▶ 全員同意！遊戲恢復進行', 'success');
+          renderPauseAndVoteUI();
+          resumeCountdownClock(state.pausedRemainingMs);
+          if (state.currentQ) scheduleBotsForQuestion(state.currentIdx, state.currentQ);
+        }
+      }
+
+      function renderPauseAndVoteUI() {
+        const isMulti = state.players.length > 1;
+        const pauseBtn = $('pauseVoteBtn');
+        const voteBanner = $('voteBanner');
+        const pausedBanner = $('pausedBanner');
+
+        pauseBtn.classList.toggle('hidden', !isMulti || state.phase !== 'question' || state.isPaused);
+        pausedBanner.classList.toggle('hidden', !state.isPaused);
+
+        if (state.activeVote) {
+          voteBanner.classList.remove('hidden');
+          const active = getActivePlayers();
+          const agreedCount = active.filter((p) => state.activeVote.approvals.includes(p.id)).length;
+          const isPauseVote = state.activeVote.type === 'pause';
+
+          $('voteBannerTitle').textContent = isPauseVote
+            ? `⏸ ${state.activeVote.initiatorName} 申請暫停遊戲（已同意 ${agreedCount} / ${active.length} 人）`
+            : `▶ ${state.activeVote.initiatorName} 申請結束暫停（已同意 ${agreedCount} / ${active.length} 人）`;
+          $('voteBannerSub').textContent = isPauseVote
+            ? '所有在場玩家都按「同意」後才會暫停倒數'
+            : '所有在場玩家都按「同意」後遊戲才會重新開始';
+
+          const iAlreadyApproved = state.activeVote.approvals.includes(state.myId);
+          $('voteActionBtns').classList.toggle('hidden', iAlreadyApproved);
+        } else {
+          voteBanner.classList.add('hidden');
+        }
+      }
+
+      // ---- Shared Gameplay Screen Renderer (Host & Guests see identical UI) ----
+      function renderLivePlayersStrip() {
+        const me = state.players.find((p) => p.id === state.myId);
+        if (me) $('hudMyScore').textContent = `${me.score} 分`;
+
+        const isMultiplayer = state.players.length > 1;
+        const panel = $('liveRankingPanel');
+        const stageCol = $('gameStageCol');
+
+        panel.classList.toggle('hidden', !isMultiplayer);
+        stageCol.classList.toggle('lg:col-span-8', isMultiplayer);
+        stageCol.classList.toggle('lg:col-span-12', !isMultiplayer);
+
+        if (!isMultiplayer) return;
+
+        $('livePlayerCountBadge').textContent = `${state.players.length} 人即時排行`;
+        const strip = $('livePlayersStrip');
+        strip.innerHTML = '';
+
+        // Sort players in real time by score desc, then faster average correct speed
+        const ranked = getSortedRankings();
+        const medals = ['🥇', '🥈', '🥉'];
+
+        ranked.forEach((p, idx) => {
+          const card = document.createElement('div');
+          let borderClass = p.id === state.myId
+            ? 'border-indigo-400/60 bg-indigo-950/35'
+            : 'border-slate-700/70 bg-slate-900/75';
+          let statusBadge = '<span class="text-[11px] text-slate-400">思考中...</span>';
+
+          if (p.status === 'winner') {
+            borderClass = 'border-emerald-400/80 bg-emerald-950/45 shadow-[0_0_16px_rgba(16,185,129,0.28)]';
+            statusBadge = `<span class="text-[11px] font-extrabold text-emerald-300">👑 本題 +${p.lastGained} 分</span>`;
+          } else if (p.status === 'left' || p.leftEarly) {
+            borderClass = 'border-slate-700/50 bg-slate-950/60 opacity-65';
+            statusBadge = '<span class="text-[11px] font-bold text-slate-400">🚪 已離場（分數定格）</span>';
+          } else if (p.status === 'wrong') {
+            borderClass = 'border-rose-500/45 bg-rose-950/30 opacity-85';
+            statusBadge = '<span class="text-[11px] font-bold text-rose-300">✗ 本題已答錯</span>';
+          }
+
+          const rankLabel = medals[idx] || `#${idx + 1}`;
+          const avgSec = p.correctCount > 0 ? `${(p.totalCorrectTimeMs / 1000 / p.correctCount).toFixed(1)}s` : '--';
+
+          card.className = `rounded-2xl border px-3 py-2.5 transition-all ${borderClass}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 text-center text-sm font-black shrink-0">${rankLabel}</span>
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${p.color}"></span>
+                <span class="text-xs sm:text-sm font-bold text-white truncate"></span>
+              </div>
+              <span class="font-mono text-sm sm:text-base font-black text-emerald-300 shrink-0">${p.score} 分</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between pl-8">
+              ${statusBadge}
+              <span class="text-[10px] font-mono text-slate-400">均速 ${avgSec}</span>
+            </div>
+          `;
+          card.querySelector('.truncate').textContent = p.id === state.myId ? `${p.name} (你)` : p.name;
+          strip.appendChild(card);
+        });
+      }
+
+      function renderQuestionScreen(q, durationMs) {
+        $('hudCurrent').textContent = String(state.currentIdx + 1);
+        $('hudTotal').textContent = String(state.totalQuestions);
+        $('hudSeed').textContent = state.roomId;
+        $('myStatusHint').textContent = '答對 +1 分、答錯不扣分，最先答對者獨拿！';
+        $('feedbackBanner').classList.add('hidden');
+
+        renderLivePlayersStrip();
+        renderPauseAndVoteUI();
+
+        // Image setup
+        const imgEl = $('charImage');
+        const backdropEl = $('charBackdrop');
+        const shimmerEl = $('imgShimmer');
+
+        imgEl.classList.remove('opacity-100');
+        imgEl.classList.add('opacity-0');
+        shimmerEl.classList.remove('hidden');
+
+        const revealImg = () => {
+          shimmerEl.classList.add('hidden');
+          imgEl.classList.remove('opacity-0');
+          imgEl.classList.add('opacity-100');
+        };
+        imgEl.onload = revealImg;
+        imgEl.onerror = revealImg;
+        imgEl.src = q.img;
+        backdropEl.src = q.img;
+        if (imgEl.complete && imgEl.naturalWidth > 0) revealImg();
+
+        // Reset and focus the fill-in-the-blank input box
+        const inputEl = $('answerInput');
+        const submitBtn = $('submitAnswerBtn');
+        const skipBtn = $('skipAnswerBtn');
+        const guessFb = $('myGuessFeedback');
+
+        inputEl.value = '';
+        inputEl.disabled = false;
+        inputEl.classList.remove('border-emerald-400', 'border-rose-500');
+        inputEl.classList.add('border-slate-700');
+        submitBtn.disabled = false;
+        skipBtn.disabled = false;
+        guessFb.classList.add('hidden');
+        guessFb.textContent = '';
+
+        setTimeout(() => {
+          if (state.phase === 'question' && !state.myAnsweredThisQ) {
+            inputEl.focus();
+          }
+        }, 40);
+
+        resumeCountdownClock(durationMs);
+      }
+
+      function resumeCountdownClock(durationMs) {
+        stopCountdownTimer();
+        state.qDeadlineLocal = performance.now() + durationMs;
+        state.lastTickSec = -1;
+
+        const updateClock = () => {
+          if (state.isPaused) return;
+          const remMs = Math.max(0, state.qDeadlineLocal - performance.now());
+          const remSec = remMs / 1000;
+
+          const cdEl = $('hudCountdown');
+          cdEl.textContent = `${remSec.toFixed(1)}s`;
+
+          const pct = Math.max(0, Math.min(100, (remMs / QUESTION_DURATION_MS) * 100));
+          const bar = $('countdownBar');
+          bar.style.width = `${pct}%`;
+
+          if (remSec <= 5) {
+            cdEl.className = 'text-lg sm:text-xl font-black font-mono text-rose-400 animate-pulse';
+            bar.className = 'h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-500 transition-[width] duration-75';
+            const ceilSec = Math.ceil(remSec);
+            if (ceilSec > 0 && ceilSec !== state.lastTickSec) {
+              state.lastTickSec = ceilSec;
+              SoundFX.playTick();
+            }
+          } else if (remSec <= 15) {
+            cdEl.className = 'text-lg sm:text-xl font-black font-mono text-amber-300';
+            bar.className = 'h-full rounded-full bg-gradient-to-r from-amber-400 to-pink-500 transition-[width] duration-75';
+          } else {
+            cdEl.className = 'text-lg sm:text-xl font-black font-mono text-cyan-300';
+            bar.className = 'h-full rounded-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-pink-500 transition-[width] duration-75';
+          }
+
+          // Host triggers timeout at 0s
+          if (remMs <= 0) {
+            stopCountdownTimer();
+            if (state.role === 'host' && state.phase === 'question') {
+              hostRevealQuestion({
+                outcome: 'timeout',
+                winnerId: null,
+                winnerName: null,
+                gained: 0,
+                elapsedSec: 40
+              });
+            }
+          }
+        };
+
+        updateClock();
+        state.countdownTimer = setInterval(updateClock, 50);
+      }
+
+      function submitMyAnswer(skipped = false) {
+        if (state.phase !== 'question' || state.isPaused || state.myAnsweredThisQ) return;
+        const q = state.currentQ;
+        if (!q) return;
+
+        const inputEl = $('answerInput');
+        const rawText = skipped ? '' : inputEl.value.trim();
+        if (!skipped && !rawText) {
+          inputEl.focus();
+          showToast('請輸入動漫名稱，或點擊「放棄」跳過此題', 'warn');
+          return;
+        }
+
+        state.myAnsweredThisQ = true;
+        inputEl.disabled = true;
+        $('submitAnswerBtn').disabled = true;
+        $('skipAnswerBtn').disabled = true;
+
+        const locallyMatched = !skipped && isAnswerMatch(rawText, q.acceptedAnswers || []);
+        const guessFb = $('myGuessFeedback');
+
+        if (!locallyMatched) {
+          inputEl.classList.remove('border-slate-700');
+          inputEl.classList.add('border-rose-500');
+          SoundFX.playWrong();
+          guessFb.classList.remove('hidden');
+          guessFb.textContent = skipped
+            ? '已放棄本題，等待其他玩家作答或揭曉正解...'
+            : `❌ 你填寫的「${rawText}」不正確！等待其他玩家作答或揭曉正解...`;
+          $('myStatusHint').textContent = '已鎖定作答，等待本題結算...';
+        } else {
+          inputEl.classList.remove('border-slate-700');
+          inputEl.classList.add('border-emerald-400');
+        }
+
+        if (state.role === 'host') {
+          hostProcessAnswer(state.myId, state.currentIdx, rawText, skipped);
+        } else {
+          sendToHost({
+            type: 'ANSWER',
+            playerId: state.myId,
+            qIndex: state.currentIdx,
+            text: rawText,
+            skipped
+          });
+        }
+      }
+
+      function applyRevealUI(payload) {
+        renderLivePlayersStrip();
+
+        // Lock input box on reveal
+        const inputEl = $('answerInput');
+        inputEl.disabled = true;
+        $('submitAnswerBtn').disabled = true;
+        $('skipAnswerBtn').disabled = true;
+
+        const fb = $('feedbackBanner');
+        const main = $('feedbackMain');
+        const sub = $('feedbackSub');
+        fb.classList.remove(
+          'hidden',
+          'bg-emerald-950/92', 'border-emerald-400/70', 'text-emerald-100',
+          'bg-amber-950/92', 'border-amber-400/70', 'text-amber-100',
+          'bg-rose-950/92', 'border-rose-400/70', 'text-rose-100'
+        );
+
+        const charLabel = payload.charNativeName ? `${payload.charName}（${payload.charNativeName}）` : payload.charName;
+
+        if (payload.outcome === 'winner') {
+          fb.classList.add('bg-emerald-950/92', 'border-emerald-400/70', 'text-emerald-100');
+          const who = payload.winnerId === state.myId ? `你（${payload.winnerName}）` : payload.winnerName;
+          main.textContent = `👑 ${who} 搶答獨拿 +${payload.gained.toLocaleString()} 分！（${payload.elapsedSec}s）`;
+          sub.textContent = `正解：${payload.correctTitle} ｜ 角色：${charLabel}`;
+          SoundFX.playCorrect();
+        } else if (payload.outcome === 'all_wrong') {
+          fb.classList.add('bg-rose-950/92', 'border-rose-400/70', 'text-rose-100');
+          main.textContent = `😅 全員答錯！直接公布正解：${payload.correctTitle}`;
+          sub.textContent = `角色：${charLabel} ｜ 即將進入下一題...`;
+          if (!state.myAnsweredThisQ) SoundFX.playWrong();
+        } else {
+          fb.classList.add('bg-amber-950/92', 'border-amber-400/70', 'text-amber-100');
+          main.textContent = `⏰ 40 秒時間到！無人答對 ｜ 正解：${payload.correctTitle}`;
+          sub.textContent = `角色：${charLabel} ｜ 即將進入下一題...`;
+          SoundFX.playWrong();
+        }
+
+        $('myStatusHint').textContent = '正在同步進入下一題...';
+      }
+
+      // ============================================================
+      // 9. FINAL 1-5 PLAYER RANKINGS & REVIEW SCREEN
+      // ============================================================
+      function getSortedRankings() {
+        return state.players.slice().sort((a, b) => {
+          // If someone won by being the last remaining player, put them 1st
+          if (state.winByDefaultName) {
+            if (a.name === state.winByDefaultName && !a.leftEarly) return -1;
+            if (b.name === state.winByDefaultName && !b.leftEarly) return 1;
+          }
+          if (b.score !== a.score) return b.score - a.score;
+          if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+          const avgA = a.correctCount > 0 ? a.totalCorrectTimeMs / a.correctCount : Infinity;
+          const avgB = b.correctCount > 0 ? b.totalCorrectTimeMs / b.correctCount : Infinity;
+          return avgA - avgB;
+        });
+      }
+
+      function renderFinalResults() {
+        const ranked = getSortedRankings();
+        const champion = ranked[0];
+
+        $('resSeed').textContent = state.roomId;
+        $('resModeLabel').textContent = `${state.history.length} / ${state.totalQuestions} 題完成`;
+        $('resHeadline').textContent = state.winByDefaultName
+          ? `🏆 冠軍：${state.winByDefaultName}（其他玩家皆已離場，獲勝！）`
+          : champion
+            ? `🏆 冠軍：${champion.name}（${champion.score.toLocaleString()} 分）`
+            : '🏆 本局結算完成！';
+        $('resSubHeadline').textContent = state.winByDefaultName
+          ? '所有提前結束這輪的玩家分數皆已定格保留於下方排行榜。'
+          : ranked.length > 1
+            ? `共 ${ranked.length} 位玩家同場搶答完成，以下是最終分數與均速排名！`
+            : `單人挑戰完成！共答對 ${champion ? champion.correctCount : 0} 題。`;
+
+        // Render Podium
+        const podium = $('podiumGrid');
+        podium.innerHTML = '';
+        const top3 = ranked.slice(0, 3);
+        const displayOrder = top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3;
+        const medals = { 0: '🥇 第 1 名', 1: '🥈 第 2 名', 2: '🥉 第 3 名' };
+
+        displayOrder.forEach((p) => {
+          const actualRank = ranked.indexOf(p);
+          const avgSec = p.correctCount > 0 ? (p.totalCorrectTimeMs / 1000 / p.correctCount).toFixed(2) : '-';
+          const isFirst = actualRank === 0;
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border p-4 text-center ${
+            isFirst
+              ? 'border-amber-400/60 bg-gradient-to-b from-amber-500/20 to-slate-900/90 sm:py-6 shadow-xl shadow-amber-500/10'
+              : 'border-slate-700/70 bg-slate-900/75'
+          }`;
+          card.innerHTML = `
+            <div class="text-xs font-extrabold ${isFirst ? 'text-amber-300' : 'text-slate-300'}">${medals[actualRank] || `#${actualRank + 1}`}</div>
+            <div class="mt-2 text-lg font-black text-white truncate"></div>
+            <div class="mt-1 font-mono text-2xl font-black text-indigo-300">${p.score.toLocaleString()}</div>
+            <div class="mt-1 text-xs text-slate-400 font-mono">搶答 ${p.correctCount} 題 · 均速 ${avgSec}s</div>
+          `;
+          card.querySelector('.truncate').textContent = p.name;
+          podium.appendChild(card);
+        });
+
+        // Full 1-5 Ranking Table
+        const rowsEl = $('finalRankingRows');
+        rowsEl.innerHTML = '';
+        ranked.forEach((p, idx) => {
+          const avgSec = p.correctCount > 0 ? `${(p.totalCorrectTimeMs / 1000 / p.correctCount).toFixed(2)}s` : '--';
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+          const row = document.createElement('div');
+          row.className = `grid grid-cols-12 items-center px-4 py-3 text-xs sm:text-sm ${
+            p.id === state.myId ? 'bg-indigo-500/15' : ''
+          }`;
+          row.innerHTML = `
+            <div class="col-span-2 font-black text-amber-300">${medal}</div>
+            <div class="col-span-4 flex items-center gap-2 min-w-0">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${p.color}"></span>
+              <span class="font-bold text-white truncate"></span>
+            </div>
+            <div class="col-span-3 text-right font-mono font-black text-indigo-300">${p.score.toLocaleString()}</div>
+            <div class="col-span-3 text-right font-mono text-xs text-slate-300">${p.correctCount} 題 · ${avgSec}</div>
+          `;
+          const suffix = p.leftEarly ? ' (提前離場·定格)' : (p.id === state.myId ? ' (你)' : '');
+          row.querySelector('.truncate').textContent = `${p.name}${suffix}`;
+          rowsEl.appendChild(row);
+        });
+
+        $('replaySameRoomBtn').classList.toggle('hidden', state.role !== 'host');
+
+        if (state.role === 'host' && state.history.length > 0) {
+          saveWinnerToHistory(ranked);
+        }
+
+        state.reviewFilter = 'missed';
+        renderReviewGrid();
+
+        switchView('resultView');
+        SoundFX.playFanfare();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 100, spread: 75, origin: { y: 0.6 } });
+        }
+      }
+
+      function renderReviewGrid() {
+        const grid = $('reviewGrid');
+        const missed = state.history.filter((h) => h.outcome !== 'winner');
+        const items = state.reviewFilter === 'missed' ? missed : state.history;
+
+        $('filterMissedBtn').classList.toggle('active', state.reviewFilter === 'missed');
+        $('filterAllBtn').classList.toggle('active', state.reviewFilter === 'all');
+        $('reviewCountText').textContent =
+          state.reviewFilter === 'missed' ? `無人答對 ${missed.length} 題` : `全部 ${state.history.length} 題`;
+
+        grid.innerHTML = '';
+        if (!items.length) {
+          grid.innerHTML = '<div class="col-span-full rounded-2xl bg-slate-900/60 border border-slate-800 p-6 text-center text-sm text-emerald-300 font-bold">🎉 每一題都有人搶答成功，無遺漏題目！</div>';
+          return;
+        }
+
+        items.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = `flex gap-3 rounded-2xl border p-3 ${
+            item.outcome === 'winner' ? 'border-emerald-500/25 bg-emerald-950/20' : 'border-rose-500/30 bg-rose-950/20'
+          }`;
+
+          const img = document.createElement('img');
+          img.src = item.img;
+          img.alt = item.charName;
+          img.loading = 'lazy';
+          img.className = 'h-20 w-14 shrink-0 rounded-xl object-cover bg-slate-900';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1 text-left space-y-1';
+
+          const r1 = document.createElement('div');
+          r1.className = 'text-xs font-extrabold text-white truncate';
+          r1.textContent = `#${item.qIndex + 1} ${item.charName}`;
+
+          const r2 = document.createElement('div');
+          r2.className = 'text-xs font-bold text-emerald-300 truncate';
+          r2.textContent = `正解：${item.animeTitle}`;
+
+          const r3 = document.createElement('div');
+          r3.className = 'text-[11px] text-slate-400 truncate';
+          r3.textContent = item.outcome === 'winner'
+            ? `👑 ${item.winnerName} 獨拿 +${item.gained.toLocaleString()} (${item.elapsedSec}s)`
+            : item.outcome === 'all_wrong'
+              ? `😅 全員答錯 (${item.elapsedSec}s)`
+              : '⏰ 40 秒超時無人答對';
+
+          info.appendChild(r1);
+          info.appendChild(r2);
+          info.appendChild(r3);
+          card.appendChild(img);
+          card.appendChild(info);
+          grid.appendChild(card);
+        });
+      }
+
+      // ============================================================
+      // 10. SHARE LINKS & EVENT BINDING
+      // ============================================================
+      function buildInviteUrl() {
+        const params = new URLSearchParams();
+        params.set('room', state.roomId);
+        if (/^https?:\/\//i.test(window.location.href)) {
+          return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+        }
+        return `ANIMEQUIZ?${params.toString()}`;
+      }
+
+      function extractRoomCode(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (s.includes('?')) {
+          const p = new URLSearchParams(s.split('?')[1].split('#')[0]);
+          const r = p.get('room') || p.get('seed');
+          if (r) return r.toUpperCase();
+        }
+        if (s.includes('#') && s.includes('=')) {
+          const p = new URLSearchParams(s.split('#')[1]);
+          const r = p.get('room') || p.get('seed');
+          if (r) return r.toUpperCase();
+        }
+        return s.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+      }
+
+      function bindEvents() {
+        $('soundToggleBtn').addEventListener('click', () => {
+          SoundFX.muted = !SoundFX.muted;
+          $('soundToggleBtn').textContent = SoundFX.muted ? '🔇' : '🔊';
+          showToast(SoundFX.muted ? '已靜音' : '音效已開啟', 'info');
+        });
+
+        $('brandHomeBtn').addEventListener('click', () => {
+          if (state.phase === 'question' || state.phase === 'reveal') {
+            $('quitModal').classList.remove('hidden');
+          } else {
+            syncLobbyUI();
+            switchView('lobbyView');
+          }
+        });
+
+        $('playerNameInput').addEventListener('input', (e) => {
+          const val = e.target.value.trim().slice(0, 14);
+          state.myName = val || (state.role === 'host' ? '房主玩家' : '挑戰者');
+          if (state.role === 'host') {
+            const me = state.players.find((p) => p.id === state.myId);
+            if (me) me.name = state.myName;
+            broadcastRoomState();
+            renderLobbySeats();
+          } else {
+            sendToHost({ type: 'UPDATE_NAME', playerId: state.myId, name: state.myName });
+          }
+        });
+
+        $('randomSeedBtn').addEventListener('click', () => {
+          if (state.role !== 'host') return;
+          initHostRoom(generateRandomSeed());
+          showToast(`已建立新同步房間：${state.roomId}`, 'info');
+        });
+
+        $('copyInviteLinkBtn').addEventListener('click', async () => {
+          const ok = await copyText(buildInviteUrl());
+          showToast(ok ? '已複製同步房間連結！最多可邀 4 位好友同畫面搶答' : '複製失敗', ok ? 'success' : 'error');
+        });
+
+        $('copyRoomCodeBtn').addEventListener('click', async () => {
+          const ok = await copyText(state.roomId);
+          showToast(ok ? `已複製房間代碼：${state.roomId}` : '複製失敗', ok ? 'success' : 'error');
+        });
+
+        $('addBotBtn').addEventListener('click', () => {
+          if (state.role !== 'host' || state.players.length >= MAX_PLAYERS) return;
+          const usedNames = new Set(state.players.map((p) => p.name));
+          const botName = BOT_NAMES.find((n) => !usedNames.has(n)) || `模擬對手 ${state.players.length}`;
+          state.players.push(createPlayerObj(randomId('bot'), botName, state.players.length, { isBot: true }));
+          broadcastRoomState();
+          syncLobbyUI();
+          showToast(`已加入模擬對手「${botName}」（${state.players.length}/${MAX_PLAYERS}）`, 'info');
+        });
+
+        $('applyJoinBtn').addEventListener('click', () => {
+          const code = extractRoomCode($('joinInput').value);
+          if (!code) {
+            showToast('請貼上有效的邀請連結或房號', 'warn');
+            return;
+          }
+          $('joinInput').value = '';
+          joinGuestRoom(code);
+        });
+
+        $('leaveRoomBtn').addEventListener('click', () => {
+          initHostRoom(generateRandomSeed());
+          showToast('已建立屬於你的新房間', 'info');
+        });
+
+        // Settings
+        $('countGroup').addEventListener('click', (e) => {
+          if (state.role !== 'host') return;
+          const btn = e.target.closest('button[data-count]');
+          if (!btn) return;
+          state.count = Number(btn.dataset.count);
+          broadcastRoomState();
+          syncLobbyUI();
+        });
+
+        $('langGroup').addEventListener('click', (e) => {
+          if (state.role !== 'host') return;
+          const btn = e.target.closest('button[data-lang]');
+          if (!btn) return;
+          state.lang = btn.dataset.lang;
+          broadcastRoomState();
+          syncLobbyUI();
+        });
+
+        $('paceGroup').addEventListener('click', (e) => {
+          if (state.role !== 'host') return;
+          const btn = e.target.closest('button[data-pace]');
+          if (!btn) return;
+          state.revealMs = Number(btn.dataset.pace);
+          broadcastRoomState();
+          syncLobbyUI();
+        });
+
+        $('clearLbBtn').addEventListener('click', () => {
+          try {
+            const all = getLeaderboards();
+            delete all[`${state.roomId}_${state.count}`];
+            localStorage.setItem(LB_KEY, JSON.stringify(all));
+          } catch (e) {}
+          renderLobbyLeaderboard();
+          showToast('已清除本房歷史紀錄', 'info');
+        });
+
+        // Start & Loading
+        $('startGameBtn').addEventListener('click', hostStartGame);
+        $('retryLoadBtn').addEventListener('click', () => {
+          state.animePool = null;
+          hostStartGame();
+        });
+        $('cancelLoadBtn').addEventListener('click', () => {
+          state.phase = 'lobby';
+          broadcastRoomState();
+          syncLobbyUI();
+          switchView('lobbyView');
+        });
+
+        // Early End Modal (available to EVERY player, returns user to main lobby & freezes score)
+        $('earlyEndBtn').addEventListener('click', () => {
+          $('quitModal').classList.remove('hidden');
+        });
+        $('cancelQuitBtn').addEventListener('click', () => {
+          $('quitModal').classList.add('hidden');
+        });
+        $('confirmQuitBtn').addEventListener('click', () => {
+          $('quitModal').classList.add('hidden');
+          if (state.role === 'host') {
+            hostHandleEarlyLeave(state.myId);
+          } else {
+            sendToHost({ type: 'EARLY_LEAVE', playerId: state.myId });
+            stopCountdownTimer();
+          }
+          // Allow network packet to flush to friends before resetting to Lobby
+          setTimeout(() => {
+            initHostRoom(generateRandomSeed());
+            showToast('已提前結束這輪並回到主畫面（你在該局的分數已定格）', 'info');
+          }, 180);
+        });
+
+        // Multiplayer Pause / Resume Unanimous Vote buttons
+        $('pauseVoteBtn').addEventListener('click', () => {
+          if (state.role === 'host') hostStartVote('pause', state.myId);
+          else sendToHost({ type: 'VOTE_START', voteType: 'pause', playerId: state.myId });
+        });
+        $('requestResumeBtn').addEventListener('click', () => {
+          if (state.role === 'host') hostStartVote('resume', state.myId);
+          else sendToHost({ type: 'VOTE_START', voteType: 'resume', playerId: state.myId });
+        });
+        $('voteApproveBtn').addEventListener('click', () => {
+          if (state.role === 'host') hostCastVote(state.myId, true);
+          else sendToHost({ type: 'VOTE_CAST', playerId: state.myId, approve: true });
+        });
+        $('voteRejectBtn').addEventListener('click', () => {
+          if (state.role === 'host') hostCastVote(state.myId, false);
+          else sendToHost({ type: 'VOTE_CAST', playerId: state.myId, approve: false });
+        });
+
+        // Result Actions
+        $('copyShareTextBtn').addEventListener('click', async () => {
+          const ranked = getSortedRankings();
+          const lines = [
+            `⚡ 動漫角色 1～5 人即時搶答｜房號 ${state.roomId}`,
+            `📊 共進行 ${state.history.length} 題（200部日本動漫 · 40秒填空搶答 · 答對+1分）`,
+            ...ranked.map((p, i) => {
+              const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+              const avg = p.correctCount > 0 ? `${(p.totalCorrectTimeMs / 1000 / p.correctCount).toFixed(2)}s` : '--';
+              return `${medal} ${p.name}：${p.score.toLocaleString()} 分（搶答 ${p.correctCount} 題｜均速 ${avg}）`;
+            }),
+            `🔗 一起來玩：${buildInviteUrl()}`
+          ];
+          const ok = await copyText(lines.join('\n'));
+          showToast(ok ? '已複製最終排行榜戰報！' : '複製失敗', ok ? 'success' : 'error');
+        });
+
+        $('replaySameRoomBtn').addEventListener('click', () => {
+          if (state.role === 'host') hostStartGame();
+        });
+
+        $('backToLobbyBtn').addEventListener('click', () => {
+          if (state.role === 'host') {
+            state.phase = 'lobby';
+            broadcastRoomState();
+          }
+          syncLobbyUI();
+          switchView('lobbyView');
+        });
+
+        $('filterMissedBtn').addEventListener('click', () => {
+          state.reviewFilter = 'missed';
+          renderReviewGrid();
+        });
+        $('filterAllBtn').addEventListener('click', () => {
+          state.reviewFilter = 'all';
+          renderReviewGrid();
+        });
+
+        // Fill-in-the-blank submit, skip & focus visibility handlers
+        $('answerInput').addEventListener('focus', () => {
+          setTimeout(() => {
+            try { $('answerInput').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+          }, 120);
+        });
+        $('answerForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          submitMyAnswer(false);
+        });
+        $('skipAnswerBtn').addEventListener('click', () => {
+          submitMyAnswer(true);
+        });
+      }
+
+      // ============================================================
+      // 11. INITIALIZATION
+      // ============================================================
+      function init() {
+        bindEvents();
+
+        const cached = loadCachedPool();
+        if (cached) {
+          state.animePool = cached;
+          updatePoolBadge(true, cached.length);
+        }
+
+        // Check URL for ?room=... or ?seed=...
+        const urlRoom = extractRoomCode(window.location.search || window.location.hash);
+        if (urlRoom) {
+          state.myName = '挑戰者';
+          $('playerNameInput').value = '';
+          joinGuestRoom(urlRoom);
+        } else {
+          state.myName = '房主玩家';
+          $('playerNameInput').value = '';
+          initHostRoom(generateRandomSeed());
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
